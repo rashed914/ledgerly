@@ -1,0 +1,46 @@
+"use server";
+
+import { and, eq } from "drizzle-orm";
+import { refresh } from "next/cache";
+
+import { db } from "@/db";
+import { budget, category } from "@/db/schema";
+import { toCents } from "@/lib/money";
+import { budgetSchema, type BudgetInput } from "@/lib/validations";
+import { failure, validationError, type ActionResult } from "@/server/action-result";
+import { requireUser } from "@/server/session";
+
+export async function saveBudget(input: BudgetInput): Promise<ActionResult> {
+  const user = await requireUser();
+  const parsed = budgetSchema.safeParse(input);
+  if (!parsed.success) return validationError(parsed.error);
+  const { categoryId, amount } = parsed.data;
+
+  const [owned] = await db
+    .select({ id: category.id, type: category.type })
+    .from(category)
+    .where(and(eq(category.id, categoryId), eq(category.userId, user.id)));
+  if (!owned) return failure("Category not found.");
+  if (owned.type !== "expense") return failure("Budgets can only be set on expense categories.");
+
+  const cents = toCents(amount);
+  await db
+    .insert(budget)
+    .values({ userId: user.id, categoryId, amount: cents })
+    .onConflictDoUpdate({
+      target: [budget.userId, budget.categoryId],
+      set: { amount: cents, updatedAt: new Date() },
+    });
+
+  refresh();
+  return { ok: true, message: "Budget saved" };
+}
+
+export async function deleteBudget(categoryId: string): Promise<ActionResult> {
+  const user = await requireUser();
+  await db
+    .delete(budget)
+    .where(and(eq(budget.userId, user.id), eq(budget.categoryId, String(categoryId))));
+  refresh();
+  return { ok: true, message: "Budget removed" };
+}
