@@ -1,0 +1,8 @@
+# Local-only files that must never be uploaded with a deployment.
+.env
+.env.*
+!.env.example
+/data
+/.next
+/node_modules
+/coverage

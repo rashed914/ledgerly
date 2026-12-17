@@ -12,6 +12,7 @@ import { createDefaultCategories } from "@/server/categories";
 export const auth = betterAuth({
   appName: "Ledgerly",
   baseURL: env.BETTER_AUTH_URL,
+  trustedOrigins: env.TRUSTED_ORIGINS,
   secret: env.BETTER_AUTH_SECRET,
   database: drizzleAdapter(db, { provider: "sqlite", schema }),
   emailAndPassword: {

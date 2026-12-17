@@ -7,6 +7,8 @@
 Log income and expenses, set monthly budgets, explore clear charts and category breakdowns — and get
 spending forecasts and anomaly alerts like _"You spent 60% more on Food & Dining this month."_
 
+**[Live demo →](https://ledgerly-gold-six.vercel.app)** &nbsp;·&nbsp; sign in with _Explore the demo account_
+
 ![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=next.js)
 ![React](https://img.shields.io/badge/React-19-149eca?logo=react)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript)
@@ -162,12 +164,24 @@ scripts/seed.ts           # Demo account seeding
 
 ## Deployment
 
-The app deploys anywhere Next.js runs (e.g. Vercel). For production:
+Ledgerly runs on [Vercel](https://vercel.com) with a [Turso](https://turso.tech) database, both on their free plans.
 
-1. Create a [Turso](https://turso.tech) database and set `DATABASE_URL` and `DATABASE_AUTH_TOKEN`.
-2. Set `BETTER_AUTH_SECRET` and `BETTER_AUTH_URL` to your production values.
-3. Run `npm run db:migrate` against the production database.
-4. Deploy.
+1. Import the repository into Vercel (or run `vercel link`).
+2. Add the **Turso Cloud** integration from the Vercel Marketplace and connect it to the project. It provides
+   `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN`, which the app uses when `DATABASE_URL` / `DATABASE_AUTH_TOKEN`
+   are not set.
+3. Set `BETTER_AUTH_SECRET` (and optionally `NEXT_PUBLIC_SHOW_DEMO_LOGIN="true"`). On Vercel, `BETTER_AUTH_URL`
+   defaults to the project's production domain, and preview deployment URLs are trusted automatically.
+4. Apply the schema and, optionally, the demo account against the production database:
+
+   ```bash
+   vercel env pull .env.production.local --environment=production
+   node --env-file=.env.production.local node_modules/drizzle-kit/bin.cjs migrate
+   ```
+
+5. Deploy with `vercel --prod`, or push to `main` once the Git repository is connected.
+
+Any other Node.js host works too: set the variables from the table above and run `npm run build && npm start`.
 
 ## License
 
