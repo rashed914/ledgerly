@@ -49,8 +49,12 @@ export function RecentTransactions({
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-medium">{tx.description}</p>
                   <p className="truncate text-xs text-muted-foreground">
-                    {localizeCategoryName(tx.category?.name ?? "Uncategorized", locale)} ·{" "}
-                    {formatDate(tx.date, locale)}
+                    {localizeCategoryName(
+                      tx.category?.name ?? "Uncategorized",
+                      locale,
+                      tx.category?.nameAr,
+                    )}{" "}
+                    · {formatDate(tx.date, locale)}
                   </p>
                 </div>
                 <span

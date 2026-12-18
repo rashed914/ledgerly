@@ -58,9 +58,10 @@ async function Dashboard({
     getDashboardData({ userId: user.id, month, today }),
     getCategories(user.id),
   ]);
-  const categoryOptions = categories.map(({ id, name, type, color, icon }) => ({
+  const categoryOptions = categories.map(({ id, name, nameAr, type, color, icon }) => ({
     id,
     name,
+    nameAr,
     type,
     color,
     icon,

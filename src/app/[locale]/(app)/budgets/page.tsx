@@ -121,7 +121,7 @@ async function Budgets({
                     <CategoryIcon icon={row.category.icon} color={row.category.color} />
                     <div className="min-w-0">
                       <p className="truncate font-medium">
-                        {localizeCategoryName(row.category.name, locale)}
+                        {localizeCategoryName(row.category.name, locale, row.category.nameAr)}
                       </p>
                       <p className="tabular text-xs text-muted-foreground">
                         {t("perMonth", { amount: money(row.budget!) })}
@@ -150,7 +150,11 @@ async function Budgets({
                     </span>
                     <BudgetDialog
                       categoryId={row.category.id}
-                      categoryName={localizeCategoryName(row.category.name, locale)}
+                      categoryName={localizeCategoryName(
+                        row.category.name,
+                        locale,
+                        row.category.nameAr,
+                      )}
                       currency={user.currency}
                       current={row.budget}
                       average={row.average}
@@ -176,7 +180,7 @@ async function Budgets({
                   <CategoryIcon icon={row.category.icon} color={row.category.color} />
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-medium">
-                      {localizeCategoryName(row.category.name, locale)}
+                      {localizeCategoryName(row.category.name, locale, row.category.nameAr)}
                     </p>
                     <p className="tabular truncate text-xs text-muted-foreground">
                       {t("thisMonth", { amount: money(row.spent) })}
@@ -187,7 +191,11 @@ async function Budgets({
                   </div>
                   <BudgetDialog
                     categoryId={row.category.id}
-                    categoryName={localizeCategoryName(row.category.name, locale)}
+                    categoryName={localizeCategoryName(
+                      row.category.name,
+                      locale,
+                      row.category.nameAr,
+                    )}
                     currency={user.currency}
                     current={null}
                     average={row.average}

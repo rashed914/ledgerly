@@ -54,7 +54,7 @@ export function BudgetsSnapshot({
                 <div className="min-w-0 flex-1 space-y-1.5">
                   <div className="flex items-baseline justify-between gap-2 text-sm">
                     <span className="truncate font-medium">
-                      {localizeCategoryName(b.name, locale)}
+                      {localizeCategoryName(b.name, locale, b.nameAr)}
                     </span>
                     <span className="tabular shrink-0 text-xs text-muted-foreground">
                       <span className="font-medium text-foreground">

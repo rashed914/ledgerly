@@ -57,7 +57,10 @@ async function Reports() {
   ]);
   const money = (v: number, signed = false) => formatMoney(v, user.currency, { signed, locale });
   const percent = (ratio: number) => formatPercent(ratio, 0, locale);
-  const series = report.series.map((s) => ({ ...s, name: localizeCategoryName(s.name, locale) }));
+  const series = report.series.map((s) => ({
+    ...s,
+    name: localizeCategoryName(s.name, locale, s.nameAr),
+  }));
   const totalSavingsRate =
     report.totals.income > 0 ? report.totals.net / report.totals.income : null;
 
@@ -178,7 +181,7 @@ async function Reports() {
                   <li key={c.key} className="flex items-center gap-3">
                     <CategoryIcon icon={c.icon} color={c.color} size="sm" />
                     <span className="min-w-0 flex-1 truncate text-sm font-medium">
-                      {localizeCategoryName(c.name, locale)}
+                      {localizeCategoryName(c.name, locale, c.nameAr)}
                     </span>
                     <span className="tabular text-end text-sm">
                       {money(c.total)}

@@ -49,7 +49,7 @@ function insightText(insight: Insight, t: InsightsT, locale: string, currency: s
   const money = (minor = 0) => formatMoney(minor, currency, { locale });
   const period = t(v.inProgress ? "period.partial" : "period.full");
   const args = {
-    category: localizeCategoryName(v.category ?? "", locale),
+    category: localizeCategoryName(v.category ?? "", locale, v.categoryAr),
     description: v.description ?? "",
     period,
     comparison: v.inProgress

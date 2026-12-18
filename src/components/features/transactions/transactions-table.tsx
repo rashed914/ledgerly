@@ -45,7 +45,13 @@ import type { CategoryOption } from "@/lib/types";
 import { deleteTransactions } from "@/server/actions/transactions";
 
 export type TableTransaction = EditableTransaction & {
-  category: { id: string; name: string; color: string; icon: string } | null;
+  category: {
+    id: string;
+    name: string;
+    nameAr?: string | null;
+    color: string;
+    icon: string;
+  } | null;
 };
 
 export function TransactionsTable({
@@ -149,7 +155,7 @@ export function TransactionsTable({
                     <p className="truncate text-xs text-muted-foreground">
                       <span className="md:hidden">
                         {row.category
-                          ? localizeCategoryName(row.category.name, locale)
+                          ? localizeCategoryName(row.category.name, locale, row.category.nameAr)
                           : uncategorized}{" "}
                         ·{" "}
                       </span>
@@ -166,7 +172,7 @@ export function TransactionsTable({
                       className="size-2 rounded-full"
                       style={{ backgroundColor: row.category.color }}
                     />
-                    {localizeCategoryName(row.category.name, locale)}
+                    {localizeCategoryName(row.category.name, locale, row.category.nameAr)}
                   </Badge>
                 ) : (
                   <span className="text-muted-foreground">{uncategorized}</span>

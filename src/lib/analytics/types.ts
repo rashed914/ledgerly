@@ -1,6 +1,7 @@
 export type CategoryRef = {
   id: string;
   name: string;
+  nameAr?: string | null;
   color: string;
   icon: string;
 };
@@ -51,6 +52,8 @@ export type InsightMessage =
 export type InsightValues = {
   /** Category name as stored (default names are localized for display). */
   category?: string;
+  /** The category's saved Arabic name, if any. */
+  categoryAr?: string;
   description?: string;
   /** Whether the analysed month is still in progress. */
   inProgress?: boolean;

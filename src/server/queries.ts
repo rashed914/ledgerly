@@ -97,6 +97,7 @@ export async function getTransactions(userId: string, filters: TransactionFilter
         category: {
           id: category.id,
           name: category.name,
+          nameAr: category.nameAr,
           color: category.color,
           icon: category.icon,
         },
@@ -174,7 +175,10 @@ async function getBudgetRows(userId: string) {
 
 function toCategoryMap(categories: Category[]) {
   return new Map<string, CategoryRef>(
-    categories.map((c) => [c.id, { id: c.id, name: c.name, color: c.color, icon: c.icon }]),
+    categories.map((c) => [
+      c.id,
+      { id: c.id, name: c.name, nameAr: c.nameAr, color: c.color, icon: c.icon },
+    ]),
   );
 }
 
@@ -232,6 +236,7 @@ export async function getDashboardData({
       return {
         categoryId: id,
         name: ref?.name ?? "Uncategorized",
+        nameAr: ref?.nameAr ?? null,
         color: ref?.color ?? "#94a3b8",
         icon: ref?.icon ?? "circle-ellipsis",
         amount,
@@ -306,6 +311,9 @@ export async function getDashboardData({
     categories: categoryMap,
     budgets,
     lookbackMonths: HISTORY_MONTHS,
+  }).map((insight) => {
+    const nameAr = insight.categoryId ? categoryMap.get(insight.categoryId)?.nameAr : null;
+    return nameAr ? { ...insight, values: { ...insight.values, categoryAr: nameAr } } : insight;
   });
 
   /* --- Budgets --- */
@@ -495,6 +503,7 @@ export async function getYearReport({ userId, endMonth }: { userId: string; endM
       return {
         key: id,
         name: ref?.name ?? "Uncategorized",
+        nameAr: ref?.nameAr ?? null,
         color: ref?.color ?? "#94a3b8",
         icon: ref?.icon ?? "circle-ellipsis",
         total,
@@ -547,6 +556,7 @@ export async function getYearReport({ userId, endMonth }: { userId: string; endM
             {
               key: "other",
               name: "Other categories",
+              nameAr: null,
               color: "#94a3b8",
               icon: "circle-ellipsis",
               total: 0,

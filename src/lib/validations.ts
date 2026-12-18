@@ -25,6 +25,7 @@ export type TransactionValues = z.output<typeof transactionSchema>;
 
 export const categorySchema = z.object({
   name: z.string().trim().min(1, "nameRequired").max(40, "categoryNameTooLong"),
+  nameAr: z.string().trim().max(40, "categoryNameTooLong"),
   type: z.enum(TRANSACTION_TYPES),
   color: z.string().regex(/^#[0-9a-fA-F]{6}$/, "pickColor"),
   icon: z.enum(CATEGORY_ICONS),
@@ -55,3 +56,17 @@ export const signUpSchema = z.object({
   email: z.email("enterValidEmail"),
   password: z.string().min(8, "passwordTooShort").max(128, "passwordTooLong"),
 });
+
+export const importRowSchema = z.object({
+  date: z.string().refine(isDateKey),
+  type: z.enum(TRANSACTION_TYPES),
+  amount: z.number().positive().max(1_000_000_000),
+  description: z.string().trim().min(1).max(120),
+  category: z.string().trim().max(40).optional(),
+  notes: z.string().trim().max(500).optional(),
+});
+export const importSchema = z.object({
+  rows: z.array(importRowSchema).min(1).max(2000),
+  skipDuplicates: z.boolean(),
+});
+export type ImportInput = z.input<typeof importSchema>;

@@ -63,7 +63,7 @@ async function Categories() {
               <CardContent>
                 <ul className="divide-y">
                   {list.map((c) => {
-                    const name = localizeCategoryName(c.name, locale);
+                    const name = localizeCategoryName(c.name, locale, c.nameAr);
                     return (
                       <li
                         key={c.id}
@@ -83,6 +83,7 @@ async function Categories() {
                           category={{
                             id: c.id,
                             name: c.name,
+                            nameAr: c.nameAr,
                             type: c.type,
                             color: c.color,
                             icon: c.icon,

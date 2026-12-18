@@ -140,7 +140,7 @@ export function TransactionFilters({
                     .map((c) => (
                       <SelectItem key={c.id} value={c.id}>
                         <CategoryIcon icon={c.icon} color={c.color} size="sm" />
-                        {localizeCategoryName(c.name, locale)}
+                        {localizeCategoryName(c.name, locale, c.nameAr)}
                       </SelectItem>
                     ))}
                 </SelectGroup>

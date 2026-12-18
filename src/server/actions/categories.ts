@@ -32,7 +32,9 @@ export async function createCategory(input: CategoryValues): Promise<ActionResul
       parsed.data.type === "income" ? "incomeCategoryExists" : "expenseCategoryExists",
     );
   }
-  await db.insert(category).values({ ...parsed.data, userId: user.id });
+  await db
+    .insert(category)
+    .values({ ...parsed.data, nameAr: parsed.data.nameAr || null, userId: user.id });
   refresh();
   return { ok: true, message: "categoryCreated" };
 }
@@ -58,7 +60,7 @@ export async function updateCategory(id: string, input: CategoryValues): Promise
 
   await db
     .update(category)
-    .set(parsed.data)
+    .set({ ...parsed.data, nameAr: parsed.data.nameAr || null })
     .where(and(eq(category.id, id), eq(category.userId, user.id)));
   refresh();
   return { ok: true, message: "categoryUpdated" };

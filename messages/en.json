@@ -318,7 +318,9 @@
     "transactionNotFound": "Transaction not found.",
     "nothingToDelete": "Nothing to delete.",
     "transactionsDeleted": "{count, plural, one {Transaction deleted} other {# transactions deleted}}",
-    "somethingWentWrong": "Something went wrong. Please try again."
+    "somethingWentWrong": "Something went wrong. Please try again.",
+    "importDone": "{added, plural, =0 {No new transactions} one {Imported # transaction} other {Imported # transactions}}{skipped, plural, =0 {} one { · # duplicate skipped} other { · # duplicates skipped}}{created, plural, =0 {} one { · # new category} other { · # new categories}}",
+    "importInvalid": "Some rows couldn't be read. Check the file and try again."
   },
   "transactions": {
     "title": "Transactions",
@@ -426,7 +428,10 @@
     "deleteWithTransactions": "{count, plural, one {# transaction will be kept but marked as uncategorized.} other {# transactions will be kept but marked as uncategorized.}} Any budget for this category is removed.",
     "deleteEmpty": "This category has no transactions. Any budget for it is removed.",
     "deleteConfirm": "Delete category",
-    "deleting": "Deleting…"
+    "deleting": "Deleting…",
+    "nameAr": "Name in Arabic",
+    "optional": "(optional)",
+    "nameArHint": "Shown when the app is in Arabic. Leave empty to use the automatic translation, when one is available."
   },
   "reports": {
     "title": "Reports",
@@ -482,5 +487,59 @@
     "title": "Page not found",
     "body": "The page you're looking for doesn't exist or has moved.",
     "home": "Back to home"
+  },
+  "import": {
+    "button": "Import",
+    "title": "Import transactions",
+    "description": "Upload a CSV or Excel (.xlsx) file with up to 2,000 rows.",
+    "drop": "Drop a file here or click to choose one",
+    "formats": "CSV or Excel (.xlsx)",
+    "sample": "Download a sample file",
+    "reading": "Reading file…",
+    "change": "Choose another file",
+    "rowsInFile": "{count, plural, one {# row} other {# rows}}",
+    "columns": "Match the columns",
+    "columnsHint": "We matched what we could. Fix anything that looks wrong.",
+    "required": "required",
+    "notInFile": "Not in file",
+    "column": "Column {number}",
+    "fields": {
+      "date": "Date",
+      "description": "Description",
+      "amount": "Amount",
+      "debit": "Money out (debit)",
+      "credit": "Money in (credit)",
+      "type": "Type (income / expense)",
+      "category": "Category",
+      "notes": "Notes"
+    },
+    "missingColumns": "Choose the date, description and amount columns to continue.",
+    "typeRule": "Amounts without a type",
+    "typeRules": {
+      "sign": "Negative = expense, positive = income",
+      "expense": "All are expenses",
+      "income": "All are income"
+    },
+    "dateOrder": "Date format",
+    "dateOrders": {
+      "dmy": "Day / Month / Year",
+      "mdy": "Month / Day / Year"
+    },
+    "preview": "Preview",
+    "ready": "{count, plural, one {# transaction ready} other {# transactions ready}}",
+    "skippedRows": "{count, plural, one {# row can't be read} other {# rows can't be read}}",
+    "errorLine": "Line {line}: {reason, select, date {date not recognized} amount {amount missing or zero} other {no description}}",
+    "moreErrors": "and {count} more",
+    "skipDuplicates": "Skip transactions that are already in your account",
+    "newCategoriesHint": "Categories that don't exist yet will be created.",
+    "import": "{count, plural, one {Import # transaction} other {Import # transactions}}",
+    "importing": "Importing…",
+    "errors": {
+      "unsupported": "This file type isn't supported. Use CSV or Excel (.xlsx).",
+      "xls": "Old Excel files (.xls) aren't supported. Save it as .xlsx or CSV and try again.",
+      "empty": "This file has no rows to import.",
+      "tooMany": "This file has more than 2,000 rows. Split it into smaller files.",
+      "unreadable": "This file couldn't be read. Check that it isn't damaged or password-protected."
+    }
   }
 }

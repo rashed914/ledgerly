@@ -2,7 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Check, Loader2 } from "lucide-react";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
@@ -19,10 +19,10 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
+import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { localizeCategoryName } from "@/i18n/category-names";
+import { translateCategoryName } from "@/i18n/category-names";
 import { useFieldError } from "@/i18n/use-field-error";
 import { useToastMessage } from "@/i18n/use-toast-message";
 import { CATEGORY_COLORS, CATEGORY_ICONS, type CategoryIcon } from "@/lib/constants";
@@ -41,30 +41,34 @@ export function CategoryDialog({
 }) {
   const t = useTranslations("categories");
   const tc = useTranslations("common");
-  const locale = useLocale();
   const fieldError = useFieldError();
   const toastMessage = useToastMessage();
   const [open, setOpen] = useState(false);
   const [pending, startTransition] = useTransition();
-  // Built-in names are shown translated; saving one unchanged keeps the original.
-  const shownName = category ? localizeCategoryName(category.name, locale) : "";
   const defaults: CategoryValues = category
     ? {
-        name: shownName,
+        name: category.name,
+        nameAr: category.nameAr ?? "",
         type: category.type,
         color: category.color,
         icon: category.icon as CategoryIcon,
       }
-    : { name: "", type: defaultType, color: CATEGORY_COLORS[0], icon: "circle-ellipsis" };
+    : {
+        name: "",
+        nameAr: "",
+        type: defaultType,
+        color: CATEGORY_COLORS[0],
+        icon: "circle-ellipsis",
+      };
   const form = useForm<CategoryValues>({
     resolver: zodResolver(categorySchema),
     defaultValues: defaults,
   });
 
-  const onSubmit = (input: CategoryValues) =>
+  const typedName = useWatch({ control: form.control, name: "name" });
+
+  const onSubmit = (values: CategoryValues) =>
     startTransition(async () => {
-      const values =
-        category && input.name.trim() === shownName ? { ...input, name: category.name } : input;
       const result = category
         ? await updateCategory(category.id, values)
         : await createCategory(values);
@@ -125,6 +129,21 @@ export function CategoryDialog({
                 {...form.register("name")}
               />
               <FieldError errors={[fieldError(form.formState.errors.name)]} />
+            </Field>
+            <Field data-invalid={!!form.formState.errors.nameAr}>
+              <FieldLabel htmlFor="category-name-ar">
+                {t("nameAr")}{" "}
+                <span className="font-normal text-muted-foreground">{t("optional")}</span>
+              </FieldLabel>
+              <Input
+                id="category-name-ar"
+                dir="rtl"
+                lang="ar"
+                placeholder={translateCategoryName(typedName ?? "", "ar") ?? ""}
+                {...form.register("nameAr")}
+              />
+              <FieldDescription>{t("nameArHint")}</FieldDescription>
+              <FieldError errors={[fieldError(form.formState.errors.nameAr)]} />
             </Field>
             <Controller
               control={form.control}

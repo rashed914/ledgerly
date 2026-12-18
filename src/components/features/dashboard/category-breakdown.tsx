@@ -65,7 +65,7 @@ export function CategoryBreakdown({
                     <div className="min-w-0 flex-1 space-y-1.5">
                       <div className="flex items-baseline justify-between gap-2 text-sm">
                         <span className="truncate font-medium group-hover:underline">
-                          {localizeCategoryName(item.name, locale)}
+                          {localizeCategoryName(item.name, locale, item.nameAr)}
                         </span>
                         <span className="tabular shrink-0">
                           {formatMoney(item.amount, currency, { locale })}

@@ -4,6 +4,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
 import { AddTransactionButton } from "@/components/features/transactions/add-transaction-button";
+import { ImportDialog } from "@/components/features/transactions/import-dialog";
 import { TransactionFilters } from "@/components/features/transactions/transaction-filters";
 import { TransactionsTable } from "@/components/features/transactions/transactions-table";
 import { PageHeader } from "@/components/page-header";
@@ -55,9 +56,10 @@ async function Transactions({
     getCategories(user.id),
     getTransactions(user.id, filters.query),
   ]);
-  const categoryOptions = categories.map(({ id, name, type, color, icon }) => ({
+  const categoryOptions = categories.map(({ id, name, nameAr, type, color, icon }) => ({
     id,
     name,
+    nameAr,
     type,
     color,
     icon,
@@ -90,6 +92,7 @@ async function Transactions({
                 <Download /> {t("exportCsv")}
               </a>
             </Button>
+            <ImportDialog currency={user.currency} />
             <AddTransactionButton categories={categoryOptions} currency={user.currency} />
           </>
         }
@@ -147,7 +150,10 @@ async function Transactions({
             </EmptyHeader>
             {!filtered ? (
               <EmptyContent>
-                <AddTransactionButton categories={categoryOptions} currency={user.currency} />
+                <div className="flex flex-wrap justify-center gap-2">
+                  <AddTransactionButton categories={categoryOptions} currency={user.currency} />
+                  <ImportDialog currency={user.currency} />
+                </div>
               </EmptyContent>
             ) : null}
           </Empty>

@@ -100,6 +100,8 @@ export const category = sqliteTable(
     type: text("type", { enum: TRANSACTION_TYPES }).notNull(),
     color: text("color").notNull(),
     icon: text("icon").notNull(),
+    // Optional Arabic name, shown when the app is in Arabic.
+    nameAr: text("name_ar"),
     ...timestamps,
   },
   (t) => [uniqueIndex("category_user_name_type_uq").on(t.userId, t.name, t.type)],
