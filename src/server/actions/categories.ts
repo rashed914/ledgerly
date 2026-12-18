@@ -28,11 +28,13 @@ export async function createCategory(input: CategoryValues): Promise<ActionResul
   const parsed = categorySchema.safeParse(input);
   if (!parsed.success) return validationError(parsed.error);
   if (await nameTaken(user.id, parsed.data)) {
-    return failure(`You already have an ${parsed.data.type} category with that name.`);
+    return failure(
+      parsed.data.type === "income" ? "incomeCategoryExists" : "expenseCategoryExists",
+    );
   }
   await db.insert(category).values({ ...parsed.data, userId: user.id });
   refresh();
-  return { ok: true, message: "Category created" };
+  return { ok: true, message: "categoryCreated" };
 }
 
 export async function updateCategory(id: string, input: CategoryValues): Promise<ActionResult> {
@@ -44,12 +46,14 @@ export async function updateCategory(id: string, input: CategoryValues): Promise
     .select({ type: category.type })
     .from(category)
     .where(and(eq(category.id, id), eq(category.userId, user.id)));
-  if (!existing) return failure("Category not found.");
+  if (!existing) return failure("categoryNotFound");
   if (existing.type !== parsed.data.type) {
-    return failure("A category's type can't be changed once created.");
+    return failure("categoryTypeLocked");
   }
   if (await nameTaken(user.id, parsed.data, id)) {
-    return failure(`You already have an ${parsed.data.type} category with that name.`);
+    return failure(
+      parsed.data.type === "income" ? "incomeCategoryExists" : "expenseCategoryExists",
+    );
   }
 
   await db
@@ -57,7 +61,7 @@ export async function updateCategory(id: string, input: CategoryValues): Promise
     .set(parsed.data)
     .where(and(eq(category.id, id), eq(category.userId, user.id)));
   refresh();
-  return { ok: true, message: "Category updated" };
+  return { ok: true, message: "categoryUpdated" };
 }
 
 export async function deleteCategory(id: string): Promise<ActionResult> {
@@ -66,7 +70,7 @@ export async function deleteCategory(id: string): Promise<ActionResult> {
     .select({ id: category.id })
     .from(category)
     .where(and(eq(category.id, id), eq(category.userId, user.id)));
-  if (!existing) return failure("Category not found.");
+  if (!existing) return failure("categoryNotFound");
 
   // Explicit cleanup keeps behaviour identical whether or not the database
   // enforces foreign keys. Transactions are kept as "Uncategorized".
@@ -79,5 +83,5 @@ export async function deleteCategory(id: string): Promise<ActionResult> {
     db.delete(category).where(and(eq(category.id, id), eq(category.userId, user.id))),
   ]);
   refresh();
-  return { ok: true, message: "Category deleted" };
+  return { ok: true, message: "categoryDeleted" };
 }

@@ -1,5 +1,6 @@
 import { AlertOctagon, AlertTriangle, CheckCircle2 } from "lucide-react";
 import { cn } from "cn";
+import { useTranslations } from "next-intl";
 
 /** Progress bar with a status icon + label so state never relies on color alone. */
 export function BudgetMeter({
@@ -34,12 +35,12 @@ export function BudgetMeter({
       >
         {showProjection && projectedRatio > ratio ? (
           <div
-            className={cn("absolute inset-y-0 left-0 rounded-full opacity-25", bar)}
+            className={cn("absolute inset-y-0 start-0 rounded-full opacity-25", bar)}
             style={{ width: `${Math.min(projectedRatio, 1) * 100}%` }}
           />
         ) : null}
         <div
-          className={cn("absolute inset-y-0 left-0 rounded-full", bar)}
+          className={cn("absolute inset-y-0 start-0 rounded-full", bar)}
           style={{ width: `${Math.min(ratio, 1) * 100}%` }}
         />
       </div>
@@ -49,21 +50,22 @@ export function BudgetMeter({
 }
 
 export function BudgetStatus({ status }: { status: "over" | "risk" | "ok" }) {
+  const t = useTranslations("cards");
   if (status === "over")
     return (
       <span className="flex items-center gap-1 text-xs font-medium text-negative">
-        <AlertOctagon className="size-3.5" aria-hidden="true" /> Over budget
+        <AlertOctagon className="size-3.5" aria-hidden="true" /> {t("over")}
       </span>
     );
   if (status === "risk")
     return (
       <span className="flex items-center gap-1 text-xs font-medium text-[#9a6a00] dark:text-status-warning">
-        <AlertTriangle className="size-3.5" aria-hidden="true" /> At risk
+        <AlertTriangle className="size-3.5" aria-hidden="true" /> {t("risk")}
       </span>
     );
   return (
     <span className="flex items-center gap-1 text-xs font-medium text-positive">
-      <CheckCircle2 className="size-3.5" aria-hidden="true" /> On track
+      <CheckCircle2 className="size-3.5" aria-hidden="true" /> {t("ok")}
     </span>
   );
 }

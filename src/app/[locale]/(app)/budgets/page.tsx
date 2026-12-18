@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getLocale, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
 import { CategoryIcon } from "@/components/category-icon";
@@ -9,14 +10,18 @@ import { PageHeader } from "@/components/page-header";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toDateKey, toMonthKey } from "@/lib/dates";
+import { localizeCategoryName } from "@/i18n/category-names";
 import { formatMoney, formatPercent } from "@/lib/money";
 import { getMonthParam } from "@/lib/search-params";
 import { getBudgetOverview } from "@/server/queries";
 import { requireUser } from "@/server/session";
 
-export const metadata: Metadata = { title: "Budgets" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("budgets");
+  return { title: t("title") };
+}
 
-export default function BudgetsPage({ searchParams }: PageProps<"/budgets">) {
+export default function BudgetsPage({ searchParams }: PageProps<"/[locale]/budgets">) {
   return (
     <Suspense fallback={<BudgetsSkeleton />}>
       <Budgets searchParams={searchParams} />
@@ -24,8 +29,16 @@ export default function BudgetsPage({ searchParams }: PageProps<"/budgets">) {
   );
 }
 
-async function Budgets({ searchParams }: { searchParams: PageProps<"/budgets">["searchParams"] }) {
+async function Budgets({
+  searchParams,
+}: {
+  searchParams: PageProps<"/[locale]/budgets">["searchParams"];
+}) {
   const user = await requireUser();
+  const t = await getTranslations("budgets");
+  const locale = await getLocale();
+  const money = (minor: number, compact = false) =>
+    formatMoney(minor, user.currency, { locale, compact });
   const params = await searchParams;
   const now = new Date();
   const currentMonth = toMonthKey(now);
@@ -40,32 +53,35 @@ async function Budgets({ searchParams }: { searchParams: PageProps<"/budgets">["
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Budgets"
-        description="Monthly limits per category, with a forecast of where each one will land."
+        title={t("title")}
+        description={t("description")}
         actions={<MonthSwitcher month={month} currentMonth={currentMonth} pathname="/budgets" />}
       />
 
       <div className="grid gap-4 sm:grid-cols-3">
         {[
           {
-            label: "Total budgeted",
-            value: formatMoney(totals.budget, user.currency),
-            hint: `${budgeted.length} categories`,
+            label: t("totalBudgeted"),
+            value: money(totals.budget),
+            hint: t("categoriesCount", { count: budgeted.length }),
           },
           {
-            label: "Spent",
-            value: formatMoney(totals.spent, user.currency),
+            label: t("spent"),
+            value: money(totals.spent),
             hint:
               totals.budget > 0
-                ? `${formatPercent(totals.spent / totals.budget)} used · ${remaining >= 0 ? `${formatMoney(remaining, user.currency)} left` : `${formatMoney(-remaining, user.currency)} over`}`
-                : "No budgets yet",
+                ? t(remaining >= 0 ? "usedLeft" : "usedOver", {
+                    percent: formatPercent(totals.spent / totals.budget, 0, locale),
+                    amount: money(Math.abs(remaining)),
+                  })
+                : t("noBudgets"),
           },
           {
-            label: inProgress ? "Projected month-end" : "Final",
-            value: formatMoney(inProgress ? totals.projected : totals.spent, user.currency),
+            label: inProgress ? t("projectedEnd") : t("final"),
+            value: money(inProgress ? totals.projected : totals.spent),
             hint: inProgress
-              ? `${progress.totalDays - progress.elapsedDays} days remaining`
-              : "Month complete",
+              ? t("daysRemaining", { count: progress.totalDays - progress.elapsedDays })
+              : t("monthComplete"),
             negative:
               totals.budget > 0 && (inProgress ? totals.projected : totals.spent) > totals.budget,
           },
@@ -86,15 +102,13 @@ async function Budgets({ searchParams }: { searchParams: PageProps<"/budgets">["
 
       <Card>
         <CardHeader>
-          <CardTitle>Your budgets</CardTitle>
-          <CardDescription>
-            The faint bar shows where each category is projected to finish this month.
-          </CardDescription>
+          <CardTitle>{t("yourBudgets")}</CardTitle>
+          <CardDescription>{t("yourBudgetsDescription")}</CardDescription>
         </CardHeader>
         <CardContent>
           {budgeted.length === 0 ? (
             <p className="rounded-lg border border-dashed py-10 text-center text-sm text-muted-foreground">
-              No budgets yet. Pick a category below and set a monthly limit.
+              {t("empty")}
             </p>
           ) : (
             <ul className="divide-y">
@@ -106,22 +120,19 @@ async function Budgets({ searchParams }: { searchParams: PageProps<"/budgets">["
                   <div className="flex items-center gap-3">
                     <CategoryIcon icon={row.category.icon} color={row.category.color} />
                     <div className="min-w-0">
-                      <p className="truncate font-medium">{row.category.name}</p>
+                      <p className="truncate font-medium">
+                        {localizeCategoryName(row.category.name, locale)}
+                      </p>
                       <p className="tabular text-xs text-muted-foreground">
-                        {formatMoney(row.budget!, user.currency)} / month
+                        {t("perMonth", { amount: money(row.budget!) })}
                       </p>
                     </div>
                   </div>
                   <div className="space-y-1">
                     <div className="tabular flex justify-between text-xs text-muted-foreground">
-                      <span>
-                        <span className="font-medium text-foreground">
-                          {formatMoney(row.spent, user.currency)}
-                        </span>{" "}
-                        spent
-                      </span>
+                      <span>{t("spentAmount", { amount: money(row.spent) })}</span>
                       {inProgress ? (
-                        <span>Projected {formatMoney(row.projected, user.currency)}</span>
+                        <span>{t("projectedAmount", { amount: money(row.projected) })}</span>
                       ) : null}
                     </div>
                     <BudgetMeter
@@ -134,12 +145,12 @@ async function Budgets({ searchParams }: { searchParams: PageProps<"/budgets">["
                   <div className="flex items-center justify-end gap-2">
                     <span className="tabular text-sm text-muted-foreground">
                       {row.spent <= row.budget!
-                        ? `${formatMoney(row.budget! - row.spent, user.currency)} left`
-                        : `${formatMoney(row.spent - row.budget!, user.currency)} over`}
+                        ? t("left", { amount: money(row.budget! - row.spent) })
+                        : t("over", { amount: money(row.spent - row.budget!) })}
                     </span>
                     <BudgetDialog
                       categoryId={row.category.id}
-                      categoryName={row.category.name}
+                      categoryName={localizeCategoryName(row.category.name, locale)}
                       currency={user.currency}
                       current={row.budget}
                       average={row.average}
@@ -155,8 +166,8 @@ async function Budgets({ searchParams }: { searchParams: PageProps<"/budgets">["
       {unbudgeted.length > 0 ? (
         <Card>
           <CardHeader>
-            <CardTitle>Categories without a budget</CardTitle>
-            <CardDescription>Add a limit to get alerts before you overspend.</CardDescription>
+            <CardTitle>{t("unbudgeted")}</CardTitle>
+            <CardDescription>{t("unbudgetedDescription")}</CardDescription>
           </CardHeader>
           <CardContent>
             <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
@@ -164,17 +175,19 @@ async function Budgets({ searchParams }: { searchParams: PageProps<"/budgets">["
                 <li key={row.category.id} className="flex items-center gap-3 rounded-lg border p-3">
                   <CategoryIcon icon={row.category.icon} color={row.category.color} />
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium">{row.category.name}</p>
+                    <p className="truncate text-sm font-medium">
+                      {localizeCategoryName(row.category.name, locale)}
+                    </p>
                     <p className="tabular truncate text-xs text-muted-foreground">
-                      {formatMoney(row.spent, user.currency)} this month
+                      {t("thisMonth", { amount: money(row.spent) })}
                       {row.average !== null
-                        ? ` · avg ${formatMoney(row.average, user.currency, { compact: true })}`
+                        ? ` · ${t("average", { amount: money(row.average, true) })}`
                         : ""}
                     </p>
                   </div>
                   <BudgetDialog
                     categoryId={row.category.id}
-                    categoryName={row.category.name}
+                    categoryName={localizeCategoryName(row.category.name, locale)}
                     currency={user.currency}
                     current={null}
                     average={row.average}

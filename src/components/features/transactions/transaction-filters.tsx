@@ -1,7 +1,8 @@
 "use client";
 
 import { Search, X } from "lucide-react";
-import { usePathname, useRouter } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
+import { usePathname, useRouter } from "@/i18n/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 
 import { CategoryIcon } from "@/components/category-icon";
@@ -17,6 +18,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { localizeCategoryName } from "@/i18n/category-names";
 import { formatMonth } from "@/lib/dates";
 import type { CategoryOption } from "@/lib/types";
 
@@ -36,6 +38,9 @@ export function TransactionFilters({
   months: string[];
   categories: CategoryOption[];
 }) {
+  const t = useTranslations("transactions");
+  const tc = useTranslations("common");
+  const locale = useLocale();
   const router = useRouter();
   const pathname = usePathname();
   const [pending, startTransition] = useTransition();
@@ -75,28 +80,28 @@ export function TransactionFilters({
       data-pending={pending || undefined}
     >
       <div className="relative flex-1">
-        <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
+        <Search className="pointer-events-none absolute start-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
         <Input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search descriptions and notes…"
-          className="pl-8"
-          aria-label="Search transactions"
+          placeholder={t("searchPlaceholder")}
+          className="ps-8"
+          aria-label={t("searchLabel")}
         />
       </div>
       <div className="grid grid-cols-2 gap-2 sm:flex">
         <Select value={filters.month} onValueChange={(month) => apply({ month })}>
-          <SelectTrigger className="w-full sm:w-44" aria-label="Period">
+          <SelectTrigger className="w-full sm:w-44" aria-label={t("period")}>
             <SelectValue />
           </SelectTrigger>
           <SelectContent position="popper">
             {months.map((m, i) => (
               <SelectItem key={m} value={m}>
-                {i === 0 ? `This month` : formatMonth(m)}
+                {i === 0 ? t("thisMonth") : formatMonth(m, "long", locale)}
               </SelectItem>
             ))}
             <SelectSeparator />
-            <SelectItem value="all">All time</SelectItem>
+            <SelectItem value="all">{t("allTime")}</SelectItem>
           </SelectContent>
         </Select>
         <Select
@@ -105,13 +110,13 @@ export function TransactionFilters({
             apply({ type: type === "all" ? undefined : type, category: undefined })
           }
         >
-          <SelectTrigger className="w-full sm:w-36" aria-label="Type">
+          <SelectTrigger className="w-full sm:w-36" aria-label={t("type")}>
             <SelectValue />
           </SelectTrigger>
           <SelectContent position="popper">
-            <SelectItem value="all">All types</SelectItem>
-            <SelectItem value="expense">Expenses</SelectItem>
-            <SelectItem value="income">Income</SelectItem>
+            <SelectItem value="all">{t("allTypes")}</SelectItem>
+            <SelectItem value="expense">{tc("expenses")}</SelectItem>
+            <SelectItem value="income">{tc("income")}</SelectItem>
           </SelectContent>
         </Select>
         <Select
@@ -120,22 +125,22 @@ export function TransactionFilters({
             apply({ category: category === "all" ? undefined : category })
           }
         >
-          <SelectTrigger className="col-span-2 w-full sm:w-48" aria-label="Category">
+          <SelectTrigger className="col-span-2 w-full sm:w-48" aria-label={t("category")}>
             <SelectValue />
           </SelectTrigger>
           <SelectContent position="popper" className="max-h-80">
-            <SelectItem value="all">All categories</SelectItem>
+            <SelectItem value="all">{t("allCategories")}</SelectItem>
             {(["expense", "income"] as const)
-              .filter((t) => !filters.type || filters.type === t)
-              .map((t) => (
-                <SelectGroup key={t}>
-                  <SelectLabel>{t === "expense" ? "Expenses" : "Income"}</SelectLabel>
+              .filter((kind) => !filters.type || filters.type === kind)
+              .map((kind) => (
+                <SelectGroup key={kind}>
+                  <SelectLabel>{kind === "expense" ? tc("expenses") : tc("income")}</SelectLabel>
                   {categories
-                    .filter((c) => c.type === t)
+                    .filter((c) => c.type === kind)
                     .map((c) => (
                       <SelectItem key={c.id} value={c.id}>
                         <CategoryIcon icon={c.icon} color={c.color} size="sm" />
-                        {c.name}
+                        {localizeCategoryName(c.name, locale)}
                       </SelectItem>
                     ))}
                 </SelectGroup>
@@ -151,7 +156,7 @@ export function TransactionFilters({
               apply({ q: undefined, type: undefined, category: undefined, month: months[0] });
             }}
           >
-            <X /> Reset
+            <X /> {t("reset")}
           </Button>
         ) : null}
       </div>

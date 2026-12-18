@@ -2,9 +2,10 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
-import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
+import { useSearchParams } from "next/navigation";
 import { useState, useTransition } from "react";
+import { useTranslations } from "next-intl";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import type { z } from "zod";
@@ -12,6 +13,7 @@ import type { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { useFieldError } from "@/i18n/use-field-error";
 import { signIn, signUp } from "@/lib/auth-client";
 import { signInSchema, signUpSchema } from "@/lib/validations";
 
@@ -20,15 +22,16 @@ function safeNext(value: string | null) {
 }
 
 function PasswordInput(props: React.ComponentProps<typeof Input>) {
+  const t = useTranslations("auth");
   const [visible, setVisible] = useState(false);
   return (
     <div className="relative">
-      <Input type={visible ? "text" : "password"} className="pr-9" {...props} />
+      <Input type={visible ? "text" : "password"} className="pe-9" {...props} />
       <button
         type="button"
         onClick={() => setVisible((v) => !v)}
-        className="absolute inset-y-0 right-0 flex w-9 items-center justify-center text-muted-foreground hover:text-foreground"
-        aria-label={visible ? "Hide password" : "Show password"}
+        className="absolute inset-y-0 end-0 flex w-9 items-center justify-center text-muted-foreground hover:text-foreground"
+        aria-label={visible ? t("hidePassword") : t("showPassword")}
       >
         {visible ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
       </button>
@@ -39,6 +42,8 @@ function PasswordInput(props: React.ComponentProps<typeof Input>) {
 type SignInValues = z.infer<typeof signInSchema>;
 
 export function SignInForm({ demo }: { demo?: { email: string; password: string } }) {
+  const t = useTranslations("auth");
+  const fieldError = useFieldError();
   const router = useRouter();
   const searchParams = useSearchParams();
   const [pending, startTransition] = useTransition();
@@ -54,9 +59,9 @@ export function SignInForm({ demo }: { demo?: { email: string; password: string 
       const { error } = await signIn.email({ email: values.email, password: values.password });
       if (error) {
         setError(
-          error.status === 401
-            ? "Incorrect email or password."
-            : (error.message ?? "Couldn't sign you in."),
+          error.status === 401 || error.code === "INVALID_EMAIL_OR_PASSWORD"
+            ? t("wrongCredentials")
+            : t("signInFailed"),
         );
         return;
       }
@@ -68,24 +73,25 @@ export function SignInForm({ demo }: { demo?: { email: string; password: string 
     <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="space-y-6">
       <FieldGroup className="gap-4">
         <Field data-invalid={!!form.formState.errors.email}>
-          <FieldLabel htmlFor="email">Email</FieldLabel>
+          <FieldLabel htmlFor="email">{t("email")}</FieldLabel>
           <Input
             id="email"
             type="email"
             autoComplete="email"
-            placeholder="you@example.com"
+            placeholder={t("emailPlaceholder")}
+            dir="ltr"
             {...form.register("email")}
           />
-          <FieldError errors={[form.formState.errors.email]} />
+          <FieldError errors={[fieldError(form.formState.errors.email)]} />
         </Field>
         <Field data-invalid={!!form.formState.errors.password}>
-          <FieldLabel htmlFor="password">Password</FieldLabel>
+          <FieldLabel htmlFor="password">{t("password")}</FieldLabel>
           <PasswordInput
             id="password"
             autoComplete="current-password"
             {...form.register("password")}
           />
-          <FieldError errors={[form.formState.errors.password]} />
+          <FieldError errors={[fieldError(form.formState.errors.password)]} />
         </Field>
       </FieldGroup>
       {error ? (
@@ -99,7 +105,7 @@ export function SignInForm({ demo }: { demo?: { email: string; password: string 
       <div className="space-y-2">
         <Button type="submit" className="w-full" size="lg" disabled={pending}>
           {pending ? <Loader2 className="animate-spin" /> : null}
-          Sign in
+          {t("signInTitle")}
         </Button>
         {demo ? (
           <Button
@@ -114,14 +120,14 @@ export function SignInForm({ demo }: { demo?: { email: string; password: string 
               void form.handleSubmit(onSubmit)();
             }}
           >
-            Explore the demo account
+            {t("demo")}
           </Button>
         ) : null}
       </div>
       <p className="text-center text-sm text-muted-foreground">
-        New to Ledgerly?{" "}
+        {t("newHere")}{" "}
         <Link href="/sign-up" className="font-medium text-primary hover:underline">
-          Create an account
+          {t("createAccountLink")}
         </Link>
       </p>
     </form>
@@ -131,6 +137,8 @@ export function SignInForm({ demo }: { demo?: { email: string; password: string 
 type SignUpValues = z.infer<typeof signUpSchema>;
 
 export function SignUpForm() {
+  const t = useTranslations("auth");
+  const fieldError = useFieldError();
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -146,12 +154,12 @@ export function SignUpForm() {
       if (error) {
         setError(
           error.code === "USER_ALREADY_EXISTS" || error.status === 422
-            ? "An account with this email already exists."
-            : (error.message ?? "Couldn't create your account."),
+            ? t("emailTaken")
+            : t("signUpFailed"),
         );
         return;
       }
-      toast.success("Welcome to Ledgerly!");
+      toast.success(t("welcome"));
       router.push("/dashboard");
       router.refresh();
     });
@@ -160,35 +168,36 @@ export function SignUpForm() {
     <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="space-y-6">
       <FieldGroup className="gap-4">
         <Field data-invalid={!!form.formState.errors.name}>
-          <FieldLabel htmlFor="name">Full name</FieldLabel>
+          <FieldLabel htmlFor="name">{t("fullName")}</FieldLabel>
           <Input
             id="name"
             autoComplete="name"
-            placeholder="Alex Morgan"
+            placeholder={t("namePlaceholder")}
             {...form.register("name")}
           />
-          <FieldError errors={[form.formState.errors.name]} />
+          <FieldError errors={[fieldError(form.formState.errors.name)]} />
         </Field>
         <Field data-invalid={!!form.formState.errors.email}>
-          <FieldLabel htmlFor="email">Email</FieldLabel>
+          <FieldLabel htmlFor="email">{t("email")}</FieldLabel>
           <Input
             id="email"
             type="email"
             autoComplete="email"
-            placeholder="you@example.com"
+            placeholder={t("emailPlaceholder")}
+            dir="ltr"
             {...form.register("email")}
           />
-          <FieldError errors={[form.formState.errors.email]} />
+          <FieldError errors={[fieldError(form.formState.errors.email)]} />
         </Field>
         <Field data-invalid={!!form.formState.errors.password}>
-          <FieldLabel htmlFor="password">Password</FieldLabel>
+          <FieldLabel htmlFor="password">{t("password")}</FieldLabel>
           <PasswordInput
             id="password"
             autoComplete="new-password"
-            placeholder="At least 8 characters"
+            placeholder={t("passwordPlaceholder")}
             {...form.register("password")}
           />
-          <FieldError errors={[form.formState.errors.password]} />
+          <FieldError errors={[fieldError(form.formState.errors.password)]} />
         </Field>
       </FieldGroup>
       {error ? (
@@ -201,12 +210,12 @@ export function SignUpForm() {
       ) : null}
       <Button type="submit" className="w-full" size="lg" disabled={pending}>
         {pending ? <Loader2 className="animate-spin" /> : null}
-        Create account
+        {t("createAccount")}
       </Button>
       <p className="text-center text-sm text-muted-foreground">
-        Already have an account?{" "}
+        {t("haveAccount")}{" "}
         <Link href="/sign-in" className="font-medium text-primary hover:underline">
-          Sign in
+          {t("signInTitle")}
         </Link>
       </p>
     </form>

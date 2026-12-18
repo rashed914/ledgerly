@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2 } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
@@ -28,6 +29,9 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { localizeCategoryName } from "@/i18n/category-names";
+import { useFieldError } from "@/i18n/use-field-error";
+import { useToastMessage } from "@/i18n/use-toast-message";
 import { toDateKey } from "@/lib/dates";
 import { currencyFractionDigits, currencyStep, fromMinorUnits } from "@/lib/money";
 import type { CategoryOption } from "@/lib/types";
@@ -68,17 +72,16 @@ export function TransactionFormDialog({
   const open = controlledOpen ?? internalOpen;
   const setOpen = onOpenChange ?? setInternalOpen;
   const isEdit = Boolean(transaction);
+  const t = useTranslations("transactions");
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       {trigger ? <DialogTrigger asChild>{trigger}</DialogTrigger> : null}
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>{isEdit ? "Edit transaction" : "Add transaction"}</DialogTitle>
+          <DialogTitle>{isEdit ? t("editTitle") : t("add")}</DialogTitle>
           <DialogDescription>
-            {isEdit
-              ? "Update the details of this transaction."
-              : "Record money coming in or going out."}
+            {isEdit ? t("editDescription") : t("addDescription")}
           </DialogDescription>
         </DialogHeader>
         {open ? (
@@ -105,6 +108,11 @@ function TransactionForm({
   transaction?: EditableTransaction;
   onDone: () => void;
 }) {
+  const t = useTranslations("transactions");
+  const tc = useTranslations("common");
+  const locale = useLocale();
+  const fieldError = useFieldError();
+  const toastMessage = useToastMessage();
   const [pending, startTransition] = useTransition();
   const form = useForm<TransactionInput, unknown, TransactionValues>({
     resolver: zodResolver(transactionSchema),
@@ -139,10 +147,10 @@ function TransactionForm({
         for (const [field, messages] of Object.entries(result.fieldErrors ?? {})) {
           form.setError(field as keyof TransactionInput, { message: messages[0] });
         }
-        toast.error(result.error);
+        toast.error(toastMessage(result.error));
         return;
       }
-      toast.success(result.message);
+      toast.success(toastMessage(result.message, result.values));
       onDone();
     });
 
@@ -165,10 +173,10 @@ function TransactionForm({
               }}
             >
               <ToggleGroupItem value="expense" className="flex-1 data-[state=on]:text-expense">
-                Expense
+                {tc("expense")}
               </ToggleGroupItem>
               <ToggleGroupItem value="income" className="flex-1 data-[state=on]:text-income">
-                Income
+                {tc("income")}
               </ToggleGroupItem>
             </ToggleGroup>
           )}
@@ -176,7 +184,7 @@ function TransactionForm({
 
         <div className="grid grid-cols-2 gap-4">
           <Field data-invalid={!!form.formState.errors.amount}>
-            <FieldLabel htmlFor="amount">Amount ({currency})</FieldLabel>
+            <FieldLabel htmlFor="amount">{t("amount", { currency })}</FieldLabel>
             <Input
               id="amount"
               type="number"
@@ -189,29 +197,29 @@ function TransactionForm({
               aria-invalid={!!form.formState.errors.amount}
               {...form.register("amount")}
             />
-            <FieldError errors={[form.formState.errors.amount]} />
+            <FieldError errors={[fieldError(form.formState.errors.amount)]} />
           </Field>
           <Field data-invalid={!!form.formState.errors.date}>
-            <FieldLabel htmlFor="date">Date</FieldLabel>
+            <FieldLabel htmlFor="date">{t("date")}</FieldLabel>
             <Input
               id="date"
               type="date"
               aria-invalid={!!form.formState.errors.date}
               {...form.register("date")}
             />
-            <FieldError errors={[form.formState.errors.date]} />
+            <FieldError errors={[fieldError(form.formState.errors.date)]} />
           </Field>
         </div>
 
         <Field data-invalid={!!form.formState.errors.description}>
-          <FieldLabel htmlFor="description">Description</FieldLabel>
+          <FieldLabel htmlFor="description">{t("descriptionLabel")}</FieldLabel>
           <Input
             id="description"
-            placeholder={type === "expense" ? "e.g. Weekly groceries" : "e.g. Monthly salary"}
+            placeholder={type === "expense" ? t("expensePlaceholder") : t("incomePlaceholder")}
             aria-invalid={!!form.formState.errors.description}
             {...form.register("description")}
           />
-          <FieldError errors={[form.formState.errors.description]} />
+          <FieldError errors={[fieldError(form.formState.errors.description)]} />
         </Field>
 
         <Controller
@@ -219,46 +227,46 @@ function TransactionForm({
           name="categoryId"
           render={({ field, fieldState }) => (
             <Field data-invalid={fieldState.invalid}>
-              <FieldLabel htmlFor="category">Category</FieldLabel>
+              <FieldLabel htmlFor="category">{t("category")}</FieldLabel>
               <Select value={field.value} onValueChange={field.onChange}>
                 <SelectTrigger id="category" className="w-full" aria-invalid={fieldState.invalid}>
-                  <SelectValue placeholder="Choose a category" />
+                  <SelectValue placeholder={t("chooseCategory")} />
                 </SelectTrigger>
                 <SelectContent position="popper" className="max-h-72">
                   {options.map((c) => (
                     <SelectItem key={c.id} value={c.id}>
                       <CategoryIcon icon={c.icon} color={c.color} size="sm" />
-                      {c.name}
+                      {localizeCategoryName(c.name, locale)}
                     </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
-              <FieldError errors={[fieldState.error]} />
+              <FieldError errors={[fieldError(fieldState.error)]} />
             </Field>
           )}
         />
 
         <Field data-invalid={!!form.formState.errors.notes}>
           <FieldLabel htmlFor="notes">
-            Notes <span className="font-normal text-muted-foreground">(optional)</span>
+            {t("notes")} <span className="font-normal text-muted-foreground">{t("optional")}</span>
           </FieldLabel>
           <Textarea
             id="notes"
             rows={2}
-            placeholder="Anything worth remembering"
+            placeholder={t("notesPlaceholder")}
             {...form.register("notes")}
           />
-          <FieldError errors={[form.formState.errors.notes]} />
+          <FieldError errors={[fieldError(form.formState.errors.notes)]} />
         </Field>
       </FieldGroup>
 
       <DialogFooter className="mt-6">
         <Button type="button" variant="outline" onClick={onDone}>
-          Cancel
+          {tc("cancel")}
         </Button>
         <Button type="submit" disabled={pending}>
           {pending ? <Loader2 className="animate-spin" /> : null}
-          {transaction ? "Save changes" : "Add transaction"}
+          {transaction ? t("saveChanges") : t("add")}
         </Button>
       </DialogFooter>
     </form>

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getLocale, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
 import { CashflowChart } from "@/components/features/dashboard/charts";
@@ -20,9 +21,12 @@ import { getMonthParam } from "@/lib/search-params";
 import { getCategories, getDashboardData } from "@/server/queries";
 import { requireUser } from "@/server/session";
 
-export const metadata: Metadata = { title: "Dashboard" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("dashboard");
+  return { title: t("title") };
+}
 
-export default function DashboardPage({ searchParams }: PageProps<"/dashboard">) {
+export default function DashboardPage({ searchParams }: PageProps<"/[locale]/dashboard">) {
   return (
     <Suspense fallback={<DashboardSkeleton />}>
       <Dashboard searchParams={searchParams} />
@@ -30,18 +34,20 @@ export default function DashboardPage({ searchParams }: PageProps<"/dashboard">)
   );
 }
 
-function greeting(hour: number) {
-  if (hour < 12) return "Good morning";
-  if (hour < 18) return "Good afternoon";
-  return "Good evening";
+function partOfDay(hour: number) {
+  if (hour < 12) return "morning";
+  if (hour < 18) return "afternoon";
+  return "evening";
 }
 
 async function Dashboard({
   searchParams,
 }: {
-  searchParams: PageProps<"/dashboard">["searchParams"];
+  searchParams: PageProps<"/[locale]/dashboard">["searchParams"];
 }) {
   const user = await requireUser();
+  const t = await getTranslations("dashboard");
+  const locale = await getLocale();
   const params = await searchParams;
   const now = new Date();
   const today = toDateKey(now);
@@ -49,7 +55,7 @@ async function Dashboard({
   const month = getMonthParam(params, currentMonth);
 
   const [data, categories] = await Promise.all([
-    getDashboardData({ userId: user.id, month, today, currency: user.currency }),
+    getDashboardData({ userId: user.id, month, today }),
     getCategories(user.id),
   ]);
   const categoryOptions = categories.map(({ id, name, type, color, icon }) => ({
@@ -63,7 +69,7 @@ async function Dashboard({
   if (!data.hasAnyData && month === currentMonth) {
     return (
       <div className="space-y-6">
-        <PageHeader title="Dashboard" description={formatMonth(month)} />
+        <PageHeader title={t("title")} description={formatMonth(month, "long", locale)} />
         <Welcome name={user.name} categories={categoryOptions} currency={user.currency} />
       </div>
     );
@@ -75,11 +81,11 @@ async function Dashboard({
   return (
     <div className="space-y-6">
       <PageHeader
-        title={`${greeting(now.getHours())}, ${user.name.split(" ")[0]}`}
+        title={t("greeting", { part: partOfDay(now.getHours()), name: user.name.split(" ")[0] })}
         description={
           month === currentMonth
-            ? "Here's where your money stands this month."
-            : `Looking back at ${formatMonth(month)}.`
+            ? t("thisMonth")
+            : t("lookingBack", { month: formatMonth(month, "long", locale) })
         }
         actions={
           <>
@@ -96,16 +102,18 @@ async function Dashboard({
           <ForecastCard data={data} currency={user.currency} />
         </div>
         <div className="lg:col-span-2">
-          <InsightsPanel insights={data.insights} />
+          <InsightsPanel insights={data.insights} currency={user.currency} />
         </div>
       </div>
 
       <Card>
         <CardHeader>
-          <CardTitle>Income vs. expenses</CardTitle>
+          <CardTitle>{t("cashflowTitle")}</CardTitle>
           <CardDescription>
-            Last 12 months · {formatMoney(yearIncome, user.currency, { compact: true })} in,{" "}
-            {formatMoney(yearExpenses, user.currency, { compact: true })} out
+            {t("cashflowDescription", {
+              income: formatMoney(yearIncome, user.currency, { compact: true, locale }),
+              expenses: formatMoney(yearExpenses, user.currency, { compact: true, locale }),
+            })}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -129,7 +137,7 @@ async function Dashboard({
 
 function DashboardSkeleton() {
   return (
-    <div className="space-y-6" aria-busy="true" aria-label="Loading dashboard">
+    <div className="space-y-6" aria-busy="true">
       <div className="flex items-end justify-between">
         <div className="space-y-2">
           <Skeleton className="h-7 w-56" />

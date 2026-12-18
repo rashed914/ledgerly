@@ -1,5 +1,6 @@
 import { CalendarClock } from "lucide-react";
 import { cn } from "cn";
+import { getLocale, getTranslations } from "next-intl/server";
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatMonth } from "@/lib/dates";
@@ -8,7 +9,9 @@ import type { DashboardData } from "@/server/queries";
 
 import { SpendingTrendChart } from "./charts";
 
-export function ForecastCard({ data, currency }: { data: DashboardData; currency: string }) {
+export async function ForecastCard({ data, currency }: { data: DashboardData; currency: string }) {
+  const t = await getTranslations("dashboard.forecast");
+  const locale = await getLocale();
   const { forecast, progress, cumulative } = data;
   const inProgress = progress.elapsedDays < progress.totalDays;
   const vsTypical =
@@ -19,27 +22,34 @@ export function ForecastCard({ data, currency }: { data: DashboardData; currency
 
   const stats = [
     {
-      label: inProgress ? "Spent so far" : "Total spent",
-      value: formatMoney(forecast.spentToDate, currency),
-      hint: inProgress ? `Day ${progress.elapsedDays} of ${progress.totalDays}` : "Month complete",
+      label: inProgress ? t("spentSoFar") : t("totalSpent"),
+      value: formatMoney(forecast.spentToDate, currency, { locale }),
+      hint: inProgress
+        ? t("dayOf", { day: progress.elapsedDays, days: progress.totalDays })
+        : t("monthComplete"),
     },
     {
-      label: inProgress ? "Projected total" : "Month total",
-      value: formatMoney(forecast.projected, currency, { whole: true }),
+      label: inProgress ? t("projected") : t("monthTotal"),
+      value: formatMoney(forecast.projected, currency, { whole: true, locale }),
       hint: inProgress
-        ? `Likely ${formatMoney(forecast.low, currency, { compact: true })}–${formatMoney(forecast.high, currency, { compact: true })}`
+        ? t("likely", {
+            low: formatMoney(forecast.low, currency, { compact: true, locale }),
+            high: formatMoney(forecast.high, currency, { compact: true, locale }),
+          })
         : vsTypical === null
           ? "—"
-          : `${vsTypical >= 0 ? "+" : "−"}${formatPercent(Math.abs(vsTypical))} vs. typical`,
+          : t("vsTypical", {
+              change: `${vsTypical >= 0 ? "+" : "−"}${formatPercent(Math.abs(vsTypical), 0, locale)}`,
+            }),
       emphasis: runningHot,
     },
     {
-      label: `Forecast · ${formatMonth(forecast.nextMonthKey, "short")}`,
+      label: t("nextMonth", { month: formatMonth(forecast.nextMonthKey, "short", locale) }),
       value:
         forecast.nextMonth === null
           ? "—"
-          : formatMoney(forecast.nextMonth, currency, { whole: true }),
-      hint: "Based on your trend",
+          : formatMoney(forecast.nextMonth, currency, { whole: true, locale }),
+      hint: t("trend"),
     },
   ];
 
@@ -48,14 +58,17 @@ export function ForecastCard({ data, currency }: { data: DashboardData; currency
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <CalendarClock className="size-4 text-primary" aria-hidden="true" />
-          Spending forecast
+          {t("title")}
         </CardTitle>
         <CardDescription>
           {inProgress
             ? vsTypical === null
-              ? "Where this month is heading at your current pace."
-              : `On pace for ${formatPercent(Math.abs(vsTypical))} ${vsTypical >= 0 ? "more" : "less"} than a typical month.`
-            : "How this month played out against your typical month."}
+              ? t("heading")
+              : t("pace", {
+                  percent: formatPercent(Math.abs(vsTypical), 0, locale),
+                  direction: vsTypical >= 0 ? "more" : "less",
+                })
+            : t("complete")}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-5">
@@ -78,10 +91,7 @@ export function ForecastCard({ data, currency }: { data: DashboardData; currency
           ))}
         </dl>
         <SpendingTrendChart data={cumulative} currency={currency} />
-        <p className="text-xs text-muted-foreground">
-          Cumulative spending this month. The forecast follows your usual within-month pattern,
-          adjusted for how this month is running.
-        </p>
+        <p className="text-xs text-muted-foreground">{t("chartNote")}</p>
       </CardContent>
     </Card>
   );

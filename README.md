@@ -22,17 +22,18 @@ spending forecasts and anomaly alerts like _"You spent 60% more on Food & Dining
 
 ## Features
 
-| Area                    | What you get                                                                                                                                                                         |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Transactions**        | Add, edit and delete income/expenses; search, filter by month, type and category; bulk delete; pagination; CSV export.                                                               |
-| **Budgets**             | A monthly limit per expense category, with live progress, remaining amount and a projected month-end bar.                                                                            |
-| **Dashboard**           | KPIs with month-over-month change, 12-month income vs. expenses chart, category breakdown, budget snapshot and recent activity. Browse any past month.                               |
-| **Spending forecast**   | Pattern-aware month-end projection with a likely range, cumulative spending chart vs. your typical month, and a trend-based forecast for next month.                                 |
-| **Anomaly alerts**      | Category spikes and drops, unusual new spending, overall spending changes, unusually large purchases, budgets exceeded or at risk, and savings-rate feedback.                        |
-| **Reports**             | 12-month stacked spending by category, monthly summary table (income, expenses, net, savings rate) and top categories.                                                               |
-| **Categories**          | Sensible defaults on sign-up; create, edit (color + icon) and delete. Deleting keeps transactions as "Uncategorized".                                                                |
-| **Accounts & settings** | Email/password auth, display currency, one-click sample data, and a full data reset.                                                                                                 |
-| **Experience**          | Responsive layout with a collapsible sidebar, light/dark/system themes, skeleton loading states, toasts, keyboard-accessible dialogs, and a colorblind-safe validated chart palette. |
+| Area                    | What you get                                                                                                                                                                              |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Transactions**        | Add, edit and delete income/expenses; search, filter by month, type and category; bulk delete; pagination; CSV export.                                                                    |
+| **Budgets**             | A monthly limit per expense category, with live progress, remaining amount and a projected month-end bar.                                                                                 |
+| **Dashboard**           | KPIs with month-over-month change, 12-month income vs. expenses chart, category breakdown, budget snapshot and recent activity. Browse any past month.                                    |
+| **Spending forecast**   | Pattern-aware month-end projection with a likely range, cumulative spending chart vs. your typical month, and a trend-based forecast for next month.                                      |
+| **Anomaly alerts**      | Category spikes and drops, unusual new spending, overall spending changes, unusually large purchases, budgets exceeded or at risk, and savings-rate feedback.                             |
+| **Reports**             | 12-month stacked spending by category, monthly summary table (income, expenses, net, savings rate) and top categories.                                                                    |
+| **Categories**          | Sensible defaults on sign-up; create, edit (color + icon) and delete. Deleting keeps transactions as "Uncategorized".                                                                     |
+| **Accounts & settings** | Email/password auth, display currency, one-click sample data, and a full data reset.                                                                                                      |
+| **Languages**           | English and Arabic with a one-click switch on every page. Arabic gets a full right-to-left layout, an Arabic typeface, translated alerts and categories, and localized dates and amounts. |
+| **Experience**          | Responsive layout with a collapsible sidebar, light/dark/system themes, skeleton loading states, toasts, keyboard-accessible dialogs, and a colorblind-safe validated chart palette.      |
 
 ## Tech stack
 
@@ -45,6 +46,7 @@ spending forecasts and anomaly alerts like _"You spent 60% more on Food & Dining
 | Database  | SQLite locally / [Turso](https://turso.tech) (libSQL) in production                                                                  |
 | ORM       | [Drizzle ORM](https://orm.drizzle.team) + Drizzle Kit migrations                                                                     |
 | Auth      | [Better Auth](https://better-auth.com) (email & password, database sessions)                                                         |
+| i18n      | [next-intl](https://next-intl.dev) with locale-prefixed routes (`/` English, `/ar` Arabic) and right-to-left support                 |
 | Forms     | React Hook Form + [Zod](https://zod.dev) schemas shared by client and server                                                         |
 | Quality   | ESLint, Prettier (+ Tailwind class sorting), Vitest, GitHub Actions CI                                                               |
 
@@ -131,15 +133,17 @@ Thresholds live in one place (`THRESHOLDS` in `anomalies.ts`).
 ```
 src/
 ├── app/
-│   ├── (app)/            # Authenticated area: dashboard, transactions, budgets, reports, categories, settings
-│   ├── (auth)/           # Sign-in and sign-up
-│   ├── api/              # Better Auth handler and CSV export
-│   └── page.tsx          # Public landing page
+│   ├── [locale]/
+│   │   ├── (app)/        # Authenticated area: dashboard, transactions, budgets, reports, categories, settings
+│   │   ├── (auth)/       # Sign-in and sign-up
+│   │   └── page.tsx      # Public landing page
+│   └── api/              # Better Auth handler and CSV export
 ├── components/
 │   ├── features/         # Feature components (dashboard widgets, dialogs, tables, forms)
 │   ├── shell/            # Sidebar and user menu
 │   └── ui/               # shadcn/ui primitives
 ├── db/                   # Drizzle schema and client
+├── i18n/                 # Locale routing, translated category names, translation helpers
 ├── lib/
 │   ├── analytics/        # Forecasting and anomaly detection (pure + tested)
 │   ├── export/           # CSV serialisation (tested)
@@ -149,6 +153,7 @@ src/
 │   ├── queries.ts        # Read models for each page
 │   └── session.ts        # Data Access Layer: session verification
 └── proxy.ts              # Optimistic route protection
+messages/                 # English and Arabic translations
 drizzle/                  # SQL migrations
 scripts/seed.ts           # Demo account seeding
 ```

@@ -28,3 +28,18 @@ describe("money", () => {
     expect(currencyStep("JPY")).toBe("1");
   });
 });
+
+describe("formatMoney in Arabic", () => {
+  it("uses Western digits and keeps Latin symbols in reading order", () => {
+    const usd = formatMoney(1_234_500, "USD", { locale: "ar" });
+    expect(usd).toContain("1,234.50");
+    expect(usd).toContain("\u2066US$\u2069");
+  });
+
+  it("leaves Arabic symbols untouched", () => {
+    const bhd = formatMoney(12_345, "BHD", { locale: "ar" });
+    expect(bhd).toContain("12.345");
+    expect(bhd).toContain("د.ب.");
+    expect(bhd).not.toContain("\u2066");
+  });
+});

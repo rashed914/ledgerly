@@ -1,6 +1,7 @@
 "use client";
 
 import { MoreHorizontal, Pencil, Trash2 } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 
@@ -36,6 +37,8 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { localizeCategoryName } from "@/i18n/category-names";
+import { useToastMessage } from "@/i18n/use-toast-message";
 import { formatDate } from "@/lib/dates";
 import { formatMoney } from "@/lib/money";
 import type { CategoryOption } from "@/lib/types";
@@ -54,6 +57,11 @@ export function TransactionsTable({
   categories: CategoryOption[];
   currency: string;
 }) {
+  const t = useTranslations("transactions");
+  const tc = useTranslations("common");
+  const locale = useLocale();
+  const toastMessage = useToastMessage();
+  const uncategorized = localizeCategoryName("Uncategorized", locale);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [editing, setEditing] = useState<TableTransaction | null>(null);
   const [confirm, setConfirm] = useState<string[] | null>(null);
@@ -74,10 +82,10 @@ export function TransactionsTable({
     startTransition(async () => {
       const result = await deleteTransactions(ids);
       if (!result.ok) {
-        toast.error(result.error);
+        toast.error(toastMessage(result.error));
         return;
       }
-      toast.success(result.message);
+      toast.success(toastMessage(result.message, result.values));
       setSelected(new Set());
       setConfirm(null);
     });
@@ -86,13 +94,13 @@ export function TransactionsTable({
     <>
       {visibleSelected.length > 0 ? (
         <div className="flex items-center justify-between gap-2 border-b bg-muted/50 px-4 py-2 text-sm">
-          <span className="font-medium">{visibleSelected.length} selected</span>
+          <span className="font-medium">{t("selected", { count: visibleSelected.length })}</span>
           <div className="flex gap-2">
             <Button variant="ghost" size="sm" onClick={() => setSelected(new Set())}>
-              Clear
+              {t("clear")}
             </Button>
             <Button variant="destructive" size="sm" onClick={() => setConfirm(visibleSelected)}>
-              <Trash2 /> Delete
+              <Trash2 /> {tc("delete")}
             </Button>
           </div>
         </div>
@@ -101,10 +109,10 @@ export function TransactionsTable({
       <Table>
         <TableHeader>
           <TableRow className="hover:bg-transparent">
-            <TableHead className="w-10 pl-4">
+            <TableHead className="w-10 ps-4">
               <input
                 type="checkbox"
-                aria-label="Select all"
+                aria-label={t("selectAll")}
                 className="size-4 accent-primary"
                 checked={allSelected}
                 onChange={() =>
@@ -112,22 +120,22 @@ export function TransactionsTable({
                 }
               />
             </TableHead>
-            <TableHead>Description</TableHead>
-            <TableHead className="hidden md:table-cell">Category</TableHead>
-            <TableHead className="hidden sm:table-cell">Date</TableHead>
-            <TableHead className="text-right">Amount</TableHead>
-            <TableHead className="w-12 pr-4">
-              <span className="sr-only">Actions</span>
+            <TableHead>{t("colDescription")}</TableHead>
+            <TableHead className="hidden md:table-cell">{t("colCategory")}</TableHead>
+            <TableHead className="hidden sm:table-cell">{t("colDate")}</TableHead>
+            <TableHead className="text-end">{t("colAmount")}</TableHead>
+            <TableHead className="w-12 pe-4">
+              <span className="sr-only">{t("colActions")}</span>
             </TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {rows.map((row) => (
             <TableRow key={row.id} data-state={selected.has(row.id) ? "selected" : undefined}>
-              <TableCell className="pl-4">
+              <TableCell className="ps-4">
                 <input
                   type="checkbox"
-                  aria-label={`Select ${row.description}`}
+                  aria-label={t("selectRow", { description: row.description })}
                   className="size-4 accent-primary"
                   checked={selected.has(row.id)}
                   onChange={() => toggle(row.id)}
@@ -139,8 +147,13 @@ export function TransactionsTable({
                   <div className="min-w-0">
                     <p className="truncate font-medium">{row.description}</p>
                     <p className="truncate text-xs text-muted-foreground">
-                      <span className="md:hidden">{row.category?.name ?? "Uncategorized"} · </span>
-                      <span className="sm:hidden">{formatDate(row.date)}</span>
+                      <span className="md:hidden">
+                        {row.category
+                          ? localizeCategoryName(row.category.name, locale)
+                          : uncategorized}{" "}
+                        ·{" "}
+                      </span>
+                      <span className="sm:hidden">{formatDate(row.date, locale)}</span>
                       <span className="hidden sm:inline">{row.notes}</span>
                     </p>
                   </div>
@@ -153,40 +166,41 @@ export function TransactionsTable({
                       className="size-2 rounded-full"
                       style={{ backgroundColor: row.category.color }}
                     />
-                    {row.category.name}
+                    {localizeCategoryName(row.category.name, locale)}
                   </Badge>
                 ) : (
-                  <span className="text-muted-foreground">Uncategorized</span>
+                  <span className="text-muted-foreground">{uncategorized}</span>
                 )}
               </TableCell>
               <TableCell className="hidden whitespace-nowrap text-muted-foreground sm:table-cell">
-                {formatDate(row.date)}
+                {formatDate(row.date, locale)}
               </TableCell>
               <TableCell
-                className={`tabular text-right font-medium whitespace-nowrap ${row.type === "income" ? "text-positive" : ""}`}
+                className={`tabular text-end font-medium whitespace-nowrap ${row.type === "income" ? "text-positive" : ""}`}
               >
                 {formatMoney(row.type === "income" ? row.amount : -row.amount, currency, {
                   signed: true,
+                  locale,
                 })}
               </TableCell>
-              <TableCell className="pr-4">
+              <TableCell className="pe-4">
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <Button
                       variant="ghost"
                       size="icon-sm"
-                      aria-label={`Actions for ${row.description}`}
+                      aria-label={t("actionsFor", { description: row.description })}
                     >
                       <MoreHorizontal />
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
                     <DropdownMenuItem onSelect={() => setEditing(row)}>
-                      <Pencil /> Edit
+                      <Pencil /> {tc("edit")}
                     </DropdownMenuItem>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem variant="destructive" onSelect={() => setConfirm([row.id])}>
-                      <Trash2 /> Delete
+                      <Trash2 /> {tc("delete")}
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
@@ -207,18 +221,13 @@ export function TransactionsTable({
       <AlertDialog open={confirm !== null} onOpenChange={(open) => !open && setConfirm(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>
-              Delete{" "}
-              {confirm && confirm.length > 1 ? `${confirm.length} transactions` : "transaction"}?
-            </AlertDialogTitle>
+            <AlertDialogTitle>{t("deleteTitle", { count: confirm?.length ?? 1 })}</AlertDialogTitle>
             <AlertDialogDescription>
-              This permanently removes the selected{" "}
-              {confirm && confirm.length > 1 ? "transactions" : "transaction"} and updates your
-              budgets and reports. This can&apos;t be undone.
+              {t("deleteBody", { count: confirm?.length ?? 1 })}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={pending}>Cancel</AlertDialogCancel>
+            <AlertDialogCancel disabled={pending}>{tc("cancel")}</AlertDialogCancel>
             <AlertDialogAction
               variant="destructive"
               disabled={pending}
@@ -227,7 +236,7 @@ export function TransactionsTable({
                 if (confirm) runDelete(confirm);
               }}
             >
-              {pending ? "Deleting…" : "Delete"}
+              {pending ? t("deleting") : tc("delete")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

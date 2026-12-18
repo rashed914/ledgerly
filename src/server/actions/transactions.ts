@@ -7,16 +7,22 @@ import { db } from "@/db";
 import { category, transaction } from "@/db/schema";
 import { toMinorUnits } from "@/lib/money";
 import { transactionSchema, type TransactionInput } from "@/lib/validations";
-import { failure, validationError, type ActionResult } from "@/server/action-result";
+import { failure, validationError, type ActionResult, type ToastKey } from "@/server/action-result";
 import { requireUser } from "@/server/session";
 
-async function assertCategory(userId: string, categoryId: string, type: string) {
+async function assertCategory(
+  userId: string,
+  categoryId: string,
+  type: string,
+): Promise<ToastKey | null> {
   const [row] = await db
     .select({ id: category.id, type: category.type })
     .from(category)
     .where(and(eq(category.id, categoryId), eq(category.userId, userId)));
-  if (!row) return "That category no longer exists.";
-  if (row.type !== type) return `Choose an ${type} category.`;
+  if (!row) return "categoryGone";
+  if (row.type !== type) {
+    return type === "income" ? "chooseIncomeCategory" : "chooseExpenseCategory";
+  }
   return null;
 }
 
@@ -40,7 +46,7 @@ export async function createTransaction(input: TransactionInput): Promise<Action
   });
 
   refresh();
-  return { ok: true, message: "Transaction added" };
+  return { ok: true, message: "transactionAdded" };
 }
 
 export async function updateTransaction(
@@ -67,15 +73,15 @@ export async function updateTransaction(
     })
     .where(and(eq(transaction.id, id), eq(transaction.userId, user.id)));
 
-  if (result.rowsAffected === 0) return failure("Transaction not found.");
+  if (result.rowsAffected === 0) return failure("transactionNotFound");
   refresh();
-  return { ok: true, message: "Transaction updated" };
+  return { ok: true, message: "transactionUpdated" };
 }
 
 export async function deleteTransactions(ids: string[]): Promise<ActionResult> {
   const user = await requireUser();
   if (!Array.isArray(ids) || ids.length === 0 || ids.length > 500) {
-    return failure("Nothing to delete.");
+    return failure("nothingToDelete");
   }
   const result = await db
     .delete(transaction)
@@ -84,9 +90,7 @@ export async function deleteTransactions(ids: string[]): Promise<ActionResult> {
   refresh();
   return {
     ok: true,
-    message:
-      result.rowsAffected === 1
-        ? "Transaction deleted"
-        : `${result.rowsAffected} transactions deleted`,
+    message: "transactionsDeleted",
+    values: { count: result.rowsAffected },
   };
 }

@@ -1,0 +1,483 @@
+{
+  "meta": {
+    "tagline": "Personal finance, simplified",
+    "description": "Track income and expenses, stay on budget, and get ahead of overspending with forecasts and smart alerts."
+  },
+  "common": {
+    "switchLanguage": "Switch language",
+    "signIn": "Sign in",
+    "signUp": "Sign up",
+    "getStarted": "Get started",
+    "cancel": "Cancel",
+    "save": "Save",
+    "saving": "Saving…",
+    "delete": "Delete",
+    "edit": "Edit",
+    "close": "Close",
+    "income": "Income",
+    "expense": "Expense",
+    "expenses": "Expenses",
+    "viewAll": "View all",
+    "toggleTheme": "Change theme",
+    "themeLight": "Light",
+    "themeDark": "Dark",
+    "themeSystem": "System",
+    "somethingWentWrong": "Something went wrong. Please try again.",
+    "fixFields": "Please fix the highlighted fields.",
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
+    "previousPage": "Previous page",
+    "nextPage": "Next page",
+    "pageOf": "Page {page} of {pages}"
+  },
+  "landing": {
+    "badge": "Forecasts and anomaly alerts built in",
+    "title": "Personal finance that tells you <highlight>what's next.</highlight>",
+    "intro": "Log income and expenses, set budgets, and see clear monthly charts. Ledgerly warns you about unusual spending and forecasts where your month will land — while there's still time to act.",
+    "startFree": "Start tracking free",
+    "tryDemo": "Try the demo",
+    "featuresTitle": "Everything you need. Nothing you don't.",
+    "featuresIntro": "A focused toolkit for understanding your money, designed to be fast, clear and calm.",
+    "features": {
+      "charts": {
+        "title": "Monthly charts & breakdowns",
+        "body": "See income versus expenses for the last 12 months and exactly which categories your money flows into."
+      },
+      "budgets": {
+        "title": "Budgets that look ahead",
+        "body": "Set a monthly limit per category. Progress bars show what you've spent and where you're projected to land."
+      },
+      "alerts": {
+        "title": "Anomaly alerts",
+        "body": "“You spent 60% more on Food this month.” Spending spikes, unusual purchases and budget risks surface automatically."
+      },
+      "forecast": {
+        "title": "Spending forecast",
+        "body": "A month-end projection that blends your current pace with your history, plus a trend-based forecast for next month."
+      },
+      "export": {
+        "title": "Search, filter & export",
+        "body": "Find any transaction in seconds and export filtered results to CSV for your spreadsheet or accountant."
+      },
+      "privacy": {
+        "title": "Private by design",
+        "body": "Your data stays in your own database. Secure sessions, hashed passwords and per-user data isolation."
+      }
+    },
+    "ctaTitle": "Take control of this month's money.",
+    "ctaBody": "Create an account in seconds, or load six months of sample data to see every feature in action.",
+    "ctaButton": "Create your free account",
+    "footer": "Light & dark themes · Built with Next.js, Drizzle and Better Auth",
+    "preview": {
+      "income": "Income",
+      "expenses": "Expenses",
+      "net": "Net cash flow",
+      "savingsRate": "Savings rate",
+      "chartTitle": "Income vs. expenses",
+      "alertsTitle": "Smart alerts",
+      "alertSpike": "You spent 60% more on Food & Dining this month.",
+      "alertForecast": "Projected month-end spend: {amount}."
+    }
+  },
+  "validation": {
+    "invalid": "Check this value",
+    "enterAmount": "Enter an amount",
+    "amountPositive": "Amount must be greater than zero",
+    "amountTooLarge": "Amount is too large",
+    "enterValidDate": "Enter a valid date",
+    "chooseCategory": "Choose a category",
+    "addDescription": "Add a short description",
+    "descriptionTooLong": "Keep it under 120 characters",
+    "notesTooLong": "Keep notes under 500 characters",
+    "nameRequired": "Name is required",
+    "nameTooLong": "Keep it under 60 characters",
+    "categoryNameTooLong": "Keep it under 40 characters",
+    "pickColor": "Pick a color",
+    "enterValidEmail": "Enter a valid email",
+    "enterPassword": "Enter your password",
+    "enterName": "Enter your name",
+    "passwordTooShort": "Use at least 8 characters",
+    "passwordTooLong": "Use at most 128 characters"
+  },
+  "auth": {
+    "tagline": "Ledgerly · Personal finance, simplified",
+    "heroTitle": "Know where your money goes — before the month is over.",
+    "heroBody": "Budgets, forecasts and smart alerts that turn your transactions into decisions.",
+    "sampleAlertTitle": "Food & Dining spending up 60%",
+    "sampleAlertBody": "You spent 60% more on Food & Dining this month than usual.",
+    "sampleForecastTitle": "Projected month-end: {amount}",
+    "sampleForecastBody": "On pace to finish 8% under your total budget.",
+    "signInTitle": "Sign in",
+    "welcomeBack": "Welcome back",
+    "signInIntro": "Sign in to see where your money stands.",
+    "signUpTitle": "Create account",
+    "createYourAccount": "Create your account",
+    "signUpIntro": "Free, private, and ready in under a minute.",
+    "email": "Email",
+    "emailPlaceholder": "you@example.com",
+    "password": "Password",
+    "passwordPlaceholder": "At least 8 characters",
+    "fullName": "Full name",
+    "namePlaceholder": "Alex Morgan",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "demo": "Explore the demo account",
+    "newHere": "New to Ledgerly?",
+    "createAccountLink": "Create an account",
+    "createAccount": "Create account",
+    "haveAccount": "Already have an account?",
+    "wrongCredentials": "Incorrect email or password.",
+    "signInFailed": "Couldn't sign you in. Please try again.",
+    "emailTaken": "An account with this email already exists.",
+    "signUpFailed": "Couldn't create your account. Please try again.",
+    "welcome": "Welcome to Ledgerly!"
+  },
+  "nav": {
+    "overview": "Overview",
+    "manage": "Manage",
+    "dashboard": "Dashboard",
+    "transactions": "Transactions",
+    "budgets": "Budgets",
+    "reports": "Reports",
+    "categories": "Categories",
+    "settings": "Settings",
+    "signOut": "Sign out",
+    "signingOut": "Signing out…",
+    "signOutFailed": "Couldn't sign you out. Please try again.",
+    "today": "Today",
+    "range": "{from}–{to} of {total}",
+    "toggleSidebar": "Toggle sidebar"
+  },
+  "insights": {
+    "title": "Smart alerts",
+    "description": "Unusual activity compared with your recent months.",
+    "allClear": "All clear",
+    "allClearBody": "Nothing unusual yet. Alerts appear once you have a month or two of history.",
+    "severity": {
+      "critical": "Alert",
+      "warning": "Heads up",
+      "info": "Notice",
+      "positive": "Good news"
+    },
+    "period": {
+      "partial": "so far this month",
+      "full": "this month"
+    },
+    "comparison": {
+      "partial": "by this point in the month on average",
+      "full": "on average over the previous {months, plural, one {month} other {# months}}"
+    },
+    "budgetExceeded": {
+      "title": "{category} budget exceeded",
+      "body": "You've spent {spent} of your {budget} {category} budget — {over} over."
+    },
+    "budgetProjected": {
+      "title": "{category} budget at risk",
+      "body": "At your current pace you're heading for about {projected} on {category} — {over} over your {budget} budget."
+    },
+    "budgetAlmostUsed": {
+      "title": "{category} budget almost used",
+      "body": "You've used {percent} of your {category} budget with {days, plural, one {# day} other {# days}} to go."
+    },
+    "totalSpike": {
+      "title": "Overall spending is up",
+      "body": "You've spent {percent} more {period} than usual — {spent} vs. {usual} {comparison}."
+    },
+    "totalDrop": {
+      "title": "Spending is down",
+      "body": "Nice work — you've spent {percent} less {period} than usual ({spent} vs. {usual})."
+    },
+    "newSpending": {
+      "title": "New spending on {category}",
+      "body": "You've spent {spent} on {category} {period}, which you don't usually spend on."
+    },
+    "categorySpike": {
+      "title": "{category} spending up {percent}",
+      "body": "You spent {percent} more on {category} {period} — {spent} vs. {usual} {comparison}."
+    },
+    "categoryDrop": {
+      "title": "{category} spending down {percent}",
+      "body": "You spent {saved} less on {category} {period} than usual."
+    },
+    "largeTransaction": {
+      "title": "Unusually large transaction",
+      "body": "“{description}” ({spent}) is {multiple}× your typical {category} purchase of {usual}."
+    },
+    "savingsHealthy": {
+      "title": "Saving {percent} of income",
+      "body": "You've kept {saved} of the {income} you earned {period}. Keep it up!"
+    },
+    "savingsNegative": {
+      "title": "Spending more than you earn",
+      "body": "Expenses {period} exceed income by {over}."
+    }
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "greeting": "{part, select, morning {Good morning} afternoon {Good afternoon} other {Good evening}}, {name}",
+    "thisMonth": "Here's where your money stands this month.",
+    "lookingBack": "Looking back at {month}.",
+    "loading": "Loading dashboard",
+    "cashflowTitle": "Income vs. expenses",
+    "cashflowDescription": "Last 12 months · {income} in, {expenses} out",
+    "welcome": {
+      "hello": "Welcome, {name} 👋",
+      "title": "Let's get your finances in view.",
+      "body": "Start by adding your first transaction — or explore with six months of realistic sample data.",
+      "addFirst": "Add first transaction",
+      "steps": {
+        "log": {
+          "title": "Log income & expenses",
+          "body": "Add transactions as they happen, or import a few months of history."
+        },
+        "budget": {
+          "title": "Set monthly budgets",
+          "body": "Give each category a limit and watch your progress in real time."
+        },
+        "alerts": {
+          "title": "Get smart alerts",
+          "body": "We'll flag unusual spending and forecast where your month is heading."
+        }
+      }
+    },
+    "kpi": {
+      "income": "Income",
+      "expenses": "Expenses",
+      "net": "Net cash flow",
+      "savingsRate": "Savings rate",
+      "vsLastMonth": "vs. last month",
+      "noLastMonth": "No data last month",
+      "noIncome": "No income recorded yet",
+      "shareKept": "Share of income kept"
+    },
+    "forecast": {
+      "title": "Spending forecast",
+      "pace": "On pace for {percent} {direction, select, more {more} other {less}} than a typical month.",
+      "heading": "Where this month is heading at your current pace.",
+      "complete": "How this month played out against your typical month.",
+      "spentSoFar": "Spent so far",
+      "totalSpent": "Total spent",
+      "projected": "Projected total",
+      "monthTotal": "Month total",
+      "nextMonth": "Forecast · {month}",
+      "dayOf": "Day {day} of {days}",
+      "monthComplete": "Month complete",
+      "likely": "Likely {low}–{high}",
+      "vsTypical": "{change} vs. typical",
+      "trend": "Based on your trend",
+      "chartNote": "Cumulative spending this month. The forecast follows your usual within-month pattern, adjusted for how this month is running."
+    }
+  },
+  "charts": {
+    "income": "Income",
+    "expenses": "Expenses",
+    "spent": "Spent",
+    "forecast": "Forecast",
+    "typical": "Typical month",
+    "day": "Day {day}"
+  },
+  "cards": {
+    "breakdownTitle": "Spending by category",
+    "breakdownSummary": "{total} across {count, plural, one {# category} other {# categories}}",
+    "noExpenses": "No expenses this month",
+    "breakdownEmpty": "Expenses you add will be broken down here.",
+    "moreCategories": "+ {count, plural, one {# more category} other {# more categories}} totaling {total}",
+    "budgetsTitle": "Budgets",
+    "budgetsDescription": "This month's spending against your limits.",
+    "manage": "Manage",
+    "budgetsEmpty": "Set monthly limits to get warned before you overspend.",
+    "createBudget": "Create a budget",
+    "recentTitle": "Recent activity",
+    "recentDescription": "Latest transactions this month.",
+    "recentEmpty": "No transactions this month yet.",
+    "over": "Over budget",
+    "risk": "At risk",
+    "ok": "On track"
+  },
+  "toasts": {
+    "fixFields": "Please fix the highlighted fields.",
+    "categoryNotFound": "Category not found.",
+    "budgetExpenseOnly": "Budgets can only be set on expense categories.",
+    "budgetSaved": "Budget saved",
+    "budgetRemoved": "Budget removed",
+    "expenseCategoryExists": "You already have an expense category with that name.",
+    "incomeCategoryExists": "You already have an income category with that name.",
+    "categoryCreated": "Category created",
+    "categoryTypeLocked": "A category's type can't be changed once created.",
+    "categoryUpdated": "Category updated",
+    "categoryDeleted": "Category deleted",
+    "profileUpdated": "Profile updated",
+    "sampleNeedsEmpty": "Sample data can only be loaded into an empty account. Reset your data first.",
+    "sampleLoaded": "Loaded {count} sample transactions",
+    "dataCleared": "All data cleared",
+    "categoryGone": "That category no longer exists.",
+    "chooseExpenseCategory": "Choose an expense category.",
+    "chooseIncomeCategory": "Choose an income category.",
+    "transactionAdded": "Transaction added",
+    "transactionUpdated": "Transaction updated",
+    "transactionNotFound": "Transaction not found.",
+    "nothingToDelete": "Nothing to delete.",
+    "transactionsDeleted": "{count, plural, one {Transaction deleted} other {# transactions deleted}}",
+    "somethingWentWrong": "Something went wrong. Please try again."
+  },
+  "transactions": {
+    "title": "Transactions",
+    "description": "All your money in and out, searchable and editable.",
+    "exportCsv": "Export CSV",
+    "add": "Add transaction",
+    "net": "Net",
+    "noMatches": "No matching transactions",
+    "noneYet": "No transactions yet",
+    "noMatchesBody": "Try a different search or clear the filters.",
+    "noneYetBody": "Add your first income or expense to start tracking.",
+    "searchPlaceholder": "Search descriptions and notes…",
+    "searchLabel": "Search transactions",
+    "period": "Period",
+    "type": "Type",
+    "category": "Category",
+    "thisMonth": "This month",
+    "allTime": "All time",
+    "allTypes": "All types",
+    "allCategories": "All categories",
+    "reset": "Reset",
+    "selected": "{count} selected",
+    "clear": "Clear",
+    "selectAll": "Select all",
+    "selectRow": "Select {description}",
+    "colDescription": "Description",
+    "colCategory": "Category",
+    "colDate": "Date",
+    "colAmount": "Amount",
+    "colActions": "Actions",
+    "actionsFor": "Actions for {description}",
+    "deleteTitle": "{count, plural, one {Delete transaction?} other {Delete # transactions?}}",
+    "deleteBody": "{count, plural, one {This permanently removes the selected transaction and updates your budgets and reports. This can't be undone.} other {This permanently removes the selected transactions and updates your budgets and reports. This can't be undone.}}",
+    "deleting": "Deleting…",
+    "editTitle": "Edit transaction",
+    "editDescription": "Update the details of this transaction.",
+    "addDescription": "Record money coming in or going out.",
+    "amount": "Amount ({currency})",
+    "date": "Date",
+    "descriptionLabel": "Description",
+    "expensePlaceholder": "e.g. Weekly groceries",
+    "incomePlaceholder": "e.g. Monthly salary",
+    "chooseCategory": "Choose a category",
+    "notes": "Notes",
+    "optional": "(optional)",
+    "notesPlaceholder": "Anything worth remembering",
+    "saveChanges": "Save changes"
+  },
+  "budgets": {
+    "title": "Budgets",
+    "description": "Monthly limits per category, with a forecast of where each one will land.",
+    "totalBudgeted": "Total budgeted",
+    "categoriesCount": "{count, plural, one {# category} other {# categories}}",
+    "spent": "Spent",
+    "usedLeft": "{percent} used · {amount} left",
+    "usedOver": "{percent} used · {amount} over",
+    "noBudgets": "No budgets yet",
+    "projectedEnd": "Projected month-end",
+    "final": "Final",
+    "daysRemaining": "{count, plural, one {# day remaining} other {# days remaining}}",
+    "monthComplete": "Month complete",
+    "yourBudgets": "Your budgets",
+    "yourBudgetsDescription": "The faint bar shows where each category is projected to finish this month.",
+    "empty": "No budgets yet. Pick a category below and set a monthly limit.",
+    "perMonth": "{amount} / month",
+    "spentAmount": "{amount} spent",
+    "projectedAmount": "Projected {amount}",
+    "left": "{amount} left",
+    "over": "{amount} over",
+    "unbudgeted": "Categories without a budget",
+    "unbudgetedDescription": "Add a limit to get alerts before you overspend.",
+    "thisMonth": "{amount} this month",
+    "average": "avg {amount}",
+    "editAria": "Edit {category} budget",
+    "setBudget": "Set budget",
+    "editTitle": "Edit {category} budget",
+    "setTitle": "Set {category} budget",
+    "dialogDescription": "A monthly spending limit. It applies to every month.",
+    "monthlyLimit": "Monthly limit ({currency})",
+    "typical": "You typically spend {amount} a month here.",
+    "useIt": "Use it",
+    "remove": "Remove",
+    "save": "Save budget"
+  },
+  "categories": {
+    "title": "Categories",
+    "description": "Organize your money the way you think about it.",
+    "new": "New category",
+    "expenseCategories": "Expense categories",
+    "incomeCategories": "Income categories",
+    "count": "{count, plural, one {# category} other {# categories}}",
+    "transactions": "{count, plural, one {# transaction} other {# transactions}}",
+    "editAria": "Edit {name}",
+    "deleteAria": "Delete {name}",
+    "addExpense": "Add expense category",
+    "addIncome": "Add income category",
+    "editTitle": "Edit category",
+    "dialogDescription": "Categories group transactions for budgets and reports.",
+    "name": "Name",
+    "namePlaceholder": "e.g. Pets",
+    "color": "Color",
+    "icon": "Icon",
+    "create": "Create category",
+    "deleteTitle": "Delete “{name}”?",
+    "deleteWithTransactions": "{count, plural, one {# transaction will be kept but marked as uncategorized.} other {# transactions will be kept but marked as uncategorized.}} Any budget for this category is removed.",
+    "deleteEmpty": "This category has no transactions. Any budget for it is removed.",
+    "deleteConfirm": "Delete category",
+    "deleting": "Deleting…"
+  },
+  "reports": {
+    "title": "Reports",
+    "totalIncome": "Total income",
+    "totalExpenses": "Total expenses",
+    "netSaved": "Net saved",
+    "savingsRate": "Savings rate",
+    "trendTitle": "Spending by category over time",
+    "trendDescription": "Monthly expenses for your top categories; the rest are grouped as “Other”.",
+    "trendEmpty": "No expenses recorded in the last 12 months.",
+    "summaryTitle": "Monthly summary",
+    "summaryDescription": "Income, expenses and savings month by month.",
+    "month": "Month",
+    "net": "Net",
+    "saved": "Saved",
+    "total": "Total",
+    "topTitle": "Top categories",
+    "topDescription": "12-month totals and monthly averages.",
+    "perMonth": "{amount}/mo",
+    "alertsTitle": "All alerts this month",
+    "alertsDescription": "Everything our anomaly detection noticed.",
+    "alertsEmpty": "Nothing unusual this month."
+  },
+  "settings": {
+    "title": "Settings",
+    "description": "Manage your profile, preferences and data.",
+    "profile": "Profile",
+    "profileDescription": "Your name and display currency.",
+    "data": "Data",
+    "dataDescription": "Explore with sample data, or start over.",
+    "sampleTitle": "Sample data",
+    "sampleBody": "Fill an empty account with six months of realistic transactions and budgets.",
+    "loadSample": "Load sample data",
+    "loadingSample": "Loading sample data…",
+    "resetTitle": "Reset all data",
+    "resetBody": "Delete all transactions, budgets and custom categories.",
+    "name": "Name",
+    "email": "Email",
+    "currency": "Currency",
+    "currencyHint": "Used to display all amounts. Existing values are not converted.",
+    "saveChanges": "Save changes",
+    "resetDialogTitle": "Reset all financial data?",
+    "resetDialogBody": "This permanently deletes every transaction, budget and custom category, then restores the default categories. Your account stays active. This can't be undone.",
+    "confirmWord": "RESET",
+    "typeToConfirm": "Type <word></word> to confirm",
+    "resetting": "Resetting…",
+    "resetConfirm": "Reset data"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "body": "The page you're looking for doesn't exist or has moved.",
+    "home": "Back to home"
+  }
+}

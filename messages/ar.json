@@ -1,0 +1,483 @@
+{
+  "meta": {
+    "tagline": "إدارة أموالك الشخصية ببساطة",
+    "description": "تتبّع دخلك ومصروفاتك، والتزم بميزانيتك، وتجنّب الإنفاق الزائد مبكرًا بفضل التوقعات والتنبيهات الذكية."
+  },
+  "common": {
+    "switchLanguage": "تغيير اللغة",
+    "signIn": "تسجيل الدخول",
+    "signUp": "إنشاء حساب",
+    "getStarted": "ابدأ الآن",
+    "cancel": "إلغاء",
+    "save": "حفظ",
+    "saving": "جارٍ الحفظ…",
+    "delete": "حذف",
+    "edit": "تعديل",
+    "close": "إغلاق",
+    "income": "الدخل",
+    "expense": "مصروف",
+    "expenses": "المصروفات",
+    "viewAll": "عرض الكل",
+    "toggleTheme": "تغيير المظهر",
+    "themeLight": "فاتح",
+    "themeDark": "داكن",
+    "themeSystem": "حسب النظام",
+    "somethingWentWrong": "حدث خطأ ما. يُرجى المحاولة مرة أخرى.",
+    "fixFields": "يُرجى تصحيح الحقول المحددة.",
+    "previousMonth": "الشهر السابق",
+    "nextMonth": "الشهر التالي",
+    "previousPage": "الصفحة السابقة",
+    "nextPage": "الصفحة التالية",
+    "pageOf": "الصفحة {page} من {pages}"
+  },
+  "landing": {
+    "badge": "توقعات وتنبيهات ذكية مدمجة",
+    "title": "إدارة مالية شخصية تخبرك <highlight>بما هو قادم.</highlight>",
+    "intro": "سجّل دخلك ومصروفاتك، وحدّد ميزانياتك، وتابع رسومًا بيانية شهرية واضحة. ينبّهك Ledgerly إلى الإنفاق غير المعتاد ويتوقع أين سينتهي شهرك — بينما لا يزال أمامك وقت للتصرف.",
+    "startFree": "ابدأ مجانًا",
+    "tryDemo": "جرّب النسخة التجريبية",
+    "featuresTitle": "كل ما تحتاجه، ولا شيء زائد.",
+    "featuresIntro": "أدوات مركّزة لفهم أموالك، مصممة لتكون سريعة وواضحة ومريحة.",
+    "features": {
+      "charts": {
+        "title": "رسوم بيانية وتحليلات شهرية",
+        "body": "قارن الدخل بالمصروفات خلال آخر 12 شهرًا، واعرف بدقة إلى أي الفئات تذهب أموالك."
+      },
+      "budgets": {
+        "title": "ميزانيات تنظر إلى الأمام",
+        "body": "حدّد سقفًا شهريًا لكل فئة. تُظهر أشرطة التقدم ما أنفقته وأين يُتوقع أن تنتهي."
+      },
+      "alerts": {
+        "title": "تنبيهات الإنفاق غير المعتاد",
+        "body": "«أنفقت على الطعام هذا الشهر أكثر بنسبة 60%.» تظهر ارتفاعات الإنفاق والمشتريات غير المعتادة ومخاطر تجاوز الميزانية تلقائيًا."
+      },
+      "forecast": {
+        "title": "توقع الإنفاق",
+        "body": "تقدير لنهاية الشهر يجمع بين وتيرتك الحالية وسجلك السابق، مع توقع للشهر القادم مبني على الاتجاه."
+      },
+      "export": {
+        "title": "بحث وتصفية وتصدير",
+        "body": "اعثر على أي معاملة في ثوانٍ، وصدّر النتائج المصفّاة إلى ملف CSV لجدول بياناتك أو محاسبك."
+      },
+      "privacy": {
+        "title": "الخصوصية أولًا",
+        "body": "تبقى بياناتك في قاعدة بياناتك الخاصة، مع جلسات آمنة وكلمات مرور مشفّرة وفصل تام لبيانات كل مستخدم."
+      }
+    },
+    "ctaTitle": "تحكّم في أموال هذا الشهر.",
+    "ctaBody": "أنشئ حسابًا في ثوانٍ، أو حمّل بيانات تجريبية لستة أشهر لترى كل الميزات عمليًا.",
+    "ctaButton": "أنشئ حسابك المجاني",
+    "footer": "مظهر فاتح وداكن · مبني باستخدام Next.js وDrizzle وBetter Auth",
+    "preview": {
+      "income": "الدخل",
+      "expenses": "المصروفات",
+      "net": "صافي التدفق النقدي",
+      "savingsRate": "معدل الادخار",
+      "chartTitle": "الدخل مقابل المصروفات",
+      "alertsTitle": "تنبيهات ذكية",
+      "alertSpike": "أنفقت على المطاعم والطعام هذا الشهر أكثر بنسبة 60%.",
+      "alertForecast": "الإنفاق المتوقع بنهاية الشهر: {amount}."
+    }
+  },
+  "validation": {
+    "invalid": "تحقّق من هذه القيمة",
+    "enterAmount": "أدخل مبلغًا",
+    "amountPositive": "يجب أن يكون المبلغ أكبر من صفر",
+    "amountTooLarge": "المبلغ كبير جدًا",
+    "enterValidDate": "أدخل تاريخًا صحيحًا",
+    "chooseCategory": "اختر فئة",
+    "addDescription": "أضف وصفًا قصيرًا",
+    "descriptionTooLong": "يجب ألا يتجاوز 120 حرفًا",
+    "notesTooLong": "يجب ألا تتجاوز الملاحظات 500 حرف",
+    "nameRequired": "الاسم مطلوب",
+    "nameTooLong": "يجب ألا يتجاوز 60 حرفًا",
+    "categoryNameTooLong": "يجب ألا يتجاوز 40 حرفًا",
+    "pickColor": "اختر لونًا",
+    "enterValidEmail": "أدخل بريدًا إلكترونيًا صحيحًا",
+    "enterPassword": "أدخل كلمة المرور",
+    "enterName": "أدخل اسمك",
+    "passwordTooShort": "استخدم 8 أحرف على الأقل",
+    "passwordTooLong": "استخدم 128 حرفًا كحد أقصى"
+  },
+  "auth": {
+    "tagline": "Ledgerly · إدارة أموالك الشخصية ببساطة",
+    "heroTitle": "اعرف أين تذهب أموالك — قبل أن ينتهي الشهر.",
+    "heroBody": "ميزانيات وتوقعات وتنبيهات ذكية تحوّل معاملاتك إلى قرارات.",
+    "sampleAlertTitle": "ارتفاع الإنفاق على المطاعم والطعام بنسبة 60%",
+    "sampleAlertBody": "أنفقت على المطاعم والطعام هذا الشهر أكثر من المعتاد بنسبة 60%.",
+    "sampleForecastTitle": "المتوقع بنهاية الشهر: {amount}",
+    "sampleForecastBody": "في طريقك لإنهاء الشهر أقل من ميزانيتك الإجمالية بنسبة 8%.",
+    "signInTitle": "تسجيل الدخول",
+    "welcomeBack": "مرحبًا بعودتك",
+    "signInIntro": "سجّل الدخول لترى وضع أموالك.",
+    "signUpTitle": "إنشاء حساب",
+    "createYourAccount": "أنشئ حسابك",
+    "signUpIntro": "مجاني وخاص وجاهز في أقل من دقيقة.",
+    "email": "البريد الإلكتروني",
+    "emailPlaceholder": "you@example.com",
+    "password": "كلمة المرور",
+    "passwordPlaceholder": "8 أحرف على الأقل",
+    "fullName": "الاسم الكامل",
+    "namePlaceholder": "محمد أحمد",
+    "showPassword": "إظهار كلمة المرور",
+    "hidePassword": "إخفاء كلمة المرور",
+    "demo": "استكشف الحساب التجريبي",
+    "newHere": "جديد في Ledgerly؟",
+    "createAccountLink": "أنشئ حسابًا",
+    "createAccount": "إنشاء الحساب",
+    "haveAccount": "لديك حساب بالفعل؟",
+    "wrongCredentials": "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
+    "signInFailed": "تعذّر تسجيل دخولك. يُرجى المحاولة مرة أخرى.",
+    "emailTaken": "يوجد حساب مسجّل بهذا البريد الإلكتروني بالفعل.",
+    "signUpFailed": "تعذّر إنشاء حسابك. يُرجى المحاولة مرة أخرى.",
+    "welcome": "مرحبًا بك في Ledgerly!"
+  },
+  "nav": {
+    "overview": "نظرة عامة",
+    "manage": "الإدارة",
+    "dashboard": "لوحة التحكم",
+    "transactions": "المعاملات",
+    "budgets": "الميزانيات",
+    "reports": "التقارير",
+    "categories": "الفئات",
+    "settings": "الإعدادات",
+    "signOut": "تسجيل الخروج",
+    "signingOut": "جارٍ تسجيل الخروج…",
+    "signOutFailed": "تعذّر تسجيل خروجك. يُرجى المحاولة مرة أخرى.",
+    "today": "اليوم",
+    "range": "{from}–{to} من {total}",
+    "toggleSidebar": "إظهار/إخفاء الشريط الجانبي"
+  },
+  "insights": {
+    "title": "تنبيهات ذكية",
+    "description": "نشاط غير معتاد مقارنةً بالأشهر الأخيرة.",
+    "allClear": "لا شيء يدعو للقلق",
+    "allClearBody": "لا يوجد شيء غير معتاد بعد. تظهر التنبيهات عندما يتوفر سجل لشهر أو شهرين.",
+    "severity": {
+      "critical": "تنبيه",
+      "warning": "انتبه",
+      "info": "ملاحظة",
+      "positive": "خبر سار"
+    },
+    "period": {
+      "partial": "حتى الآن هذا الشهر",
+      "full": "هذا الشهر"
+    },
+    "comparison": {
+      "partial": "في المتوسط حتى هذا الوقت من الشهر",
+      "full": "في المتوسط خلال {months, plural, one {الشهر السابق} two {الشهرين السابقين} few {الأشهر الـ# السابقة} other {الأشهر السابقة}}"
+    },
+    "budgetExceeded": {
+      "title": "تجاوزت ميزانية {category}",
+      "body": "أنفقت {spent} من ميزانية {category} البالغة {budget} — بزيادة {over}."
+    },
+    "budgetProjected": {
+      "title": "ميزانية {category} معرّضة للتجاوز",
+      "body": "بوتيرتك الحالية، يُتوقع أن يصل إنفاقك على {category} إلى نحو {projected} — أي بزيادة {over} عن ميزانيتك البالغة {budget}."
+    },
+    "budgetAlmostUsed": {
+      "title": "ميزانية {category} أوشكت على النفاد",
+      "body": "استخدمت {percent} من ميزانية {category}، والمتبقي على نهاية الشهر {days, plural, zero {أقل من يوم} one {يوم واحد} two {يومان} few {# أيام} many {# يومًا} other {# يوم}}."
+    },
+    "totalSpike": {
+      "title": "إجمالي الإنفاق في ارتفاع",
+      "body": "أنفقت {period} أكثر من المعتاد بنسبة {percent} — {spent} مقابل {usual} {comparison}."
+    },
+    "totalDrop": {
+      "title": "الإنفاق في انخفاض",
+      "body": "أحسنت — أنفقت {period} أقل من المعتاد بنسبة {percent} ({spent} مقابل {usual})."
+    },
+    "newSpending": {
+      "title": "إنفاق جديد على {category}",
+      "body": "أنفقت {spent} على {category} {period}، وهي فئة لا تنفق عليها عادةً."
+    },
+    "categorySpike": {
+      "title": "ارتفاع الإنفاق على {category} بنسبة {percent}",
+      "body": "أنفقت على {category} {period} أكثر بنسبة {percent} — {spent} مقابل {usual} {comparison}."
+    },
+    "categoryDrop": {
+      "title": "انخفاض الإنفاق على {category} بنسبة {percent}",
+      "body": "أنفقت على {category} {period} أقل من المعتاد بمقدار {saved}."
+    },
+    "largeTransaction": {
+      "title": "معاملة كبيرة بشكل غير معتاد",
+      "body": "«{description}» ({spent}) تعادل {multiple} ضعف مشترياتك المعتادة في {category} البالغة {usual}."
+    },
+    "savingsHealthy": {
+      "title": "تدّخر {percent} من دخلك",
+      "body": "احتفظت بـ{saved} من أصل {income} كسبتها {period}. واصل التقدم!"
+    },
+    "savingsNegative": {
+      "title": "تنفق أكثر مما تكسب",
+      "body": "تتجاوز مصروفاتك {period} دخلك بمقدار {over}."
+    }
+  },
+  "dashboard": {
+    "title": "لوحة التحكم",
+    "greeting": "{part, select, morning {صباح الخير} afternoon {مساء الخير} other {مساء الخير}}، {name}",
+    "thisMonth": "إليك وضع أموالك هذا الشهر.",
+    "lookingBack": "نظرة إلى {month}.",
+    "loading": "جارٍ تحميل لوحة التحكم",
+    "cashflowTitle": "الدخل مقابل المصروفات",
+    "cashflowDescription": "آخر 12 شهرًا · دخل {income}، ومصروفات {expenses}",
+    "welcome": {
+      "hello": "مرحبًا، {name} 👋",
+      "title": "لنبدأ بتنظيم أموالك.",
+      "body": "ابدأ بإضافة أول معاملة — أو استكشف التطبيق باستخدام بيانات تجريبية واقعية لستة أشهر.",
+      "addFirst": "أضف أول معاملة",
+      "steps": {
+        "log": {
+          "title": "سجّل الدخل والمصروفات",
+          "body": "أضف المعاملات فور حدوثها، أو سجّل بضعة أشهر من السجل السابق."
+        },
+        "budget": {
+          "title": "حدّد ميزانيات شهرية",
+          "body": "ضع سقفًا لكل فئة وتابع تقدمك لحظة بلحظة."
+        },
+        "alerts": {
+          "title": "احصل على تنبيهات ذكية",
+          "body": "سننبّهك إلى الإنفاق غير المعتاد ونتوقع إلى أين يتجه شهرك."
+        }
+      }
+    },
+    "kpi": {
+      "income": "الدخل",
+      "expenses": "المصروفات",
+      "net": "صافي التدفق النقدي",
+      "savingsRate": "معدل الادخار",
+      "vsLastMonth": "مقارنةً بالشهر الماضي",
+      "noLastMonth": "لا توجد بيانات للشهر الماضي",
+      "noIncome": "لم يُسجَّل أي دخل بعد",
+      "shareKept": "نسبة الدخل المُدّخرة"
+    },
+    "forecast": {
+      "title": "توقع الإنفاق",
+      "pace": "في طريقك لإنفاق {direction, select, more {أكثر} other {أقل}} من الشهر المعتاد بنسبة {percent}.",
+      "heading": "إلى أين يتجه هذا الشهر بوتيرتك الحالية.",
+      "complete": "كيف انتهى هذا الشهر مقارنةً بشهرك المعتاد.",
+      "spentSoFar": "المُنفق حتى الآن",
+      "totalSpent": "إجمالي المُنفق",
+      "projected": "الإجمالي المتوقع",
+      "monthTotal": "إجمالي الشهر",
+      "nextMonth": "توقع · {month}",
+      "dayOf": "اليوم {day} من {days}",
+      "monthComplete": "اكتمل الشهر",
+      "likely": "غالبًا {low}–{high}",
+      "vsTypical": "{change} مقارنةً بالمعتاد",
+      "trend": "بناءً على اتجاهك",
+      "chartNote": "الإنفاق التراكمي لهذا الشهر. يتبع التوقع نمطك المعتاد داخل الشهر، مع تعديله وفق سير هذا الشهر."
+    }
+  },
+  "charts": {
+    "income": "الدخل",
+    "expenses": "المصروفات",
+    "spent": "المُنفق",
+    "forecast": "التوقع",
+    "typical": "الشهر المعتاد",
+    "day": "اليوم {day}"
+  },
+  "cards": {
+    "breakdownTitle": "الإنفاق حسب الفئة",
+    "breakdownSummary": "{total} موزعة على {count, plural, zero {لا فئات} one {فئة واحدة} two {فئتين} few {# فئات} many {# فئة} other {# فئة}}",
+    "noExpenses": "لا توجد مصروفات هذا الشهر",
+    "breakdownEmpty": "ستظهر هنا المصروفات التي تضيفها موزعة حسب الفئة.",
+    "moreCategories": "+ {count, plural, one {فئة أخرى} two {فئتان أخريان} few {# فئات أخرى} many {# فئة أخرى} other {# فئة أخرى}} بإجمالي {total}",
+    "budgetsTitle": "الميزانيات",
+    "budgetsDescription": "إنفاق هذا الشهر مقارنةً بالحدود التي وضعتها.",
+    "manage": "إدارة",
+    "budgetsEmpty": "حدّد سقوفًا شهرية لتصلك التنبيهات قبل أن تتجاوزها.",
+    "createBudget": "أنشئ ميزانية",
+    "recentTitle": "آخر النشاطات",
+    "recentDescription": "أحدث معاملات هذا الشهر.",
+    "recentEmpty": "لا توجد معاملات هذا الشهر بعد.",
+    "over": "تجاوز الميزانية",
+    "risk": "معرّض للتجاوز",
+    "ok": "ضمن الميزانية"
+  },
+  "toasts": {
+    "fixFields": "يُرجى تصحيح الحقول المحددة.",
+    "categoryNotFound": "لم يتم العثور على الفئة.",
+    "budgetExpenseOnly": "لا يمكن تحديد ميزانيات إلا لفئات المصروفات.",
+    "budgetSaved": "تم حفظ الميزانية",
+    "budgetRemoved": "تمت إزالة الميزانية",
+    "expenseCategoryExists": "لديك بالفعل فئة مصروفات بهذا الاسم.",
+    "incomeCategoryExists": "لديك بالفعل فئة دخل بهذا الاسم.",
+    "categoryCreated": "تم إنشاء الفئة",
+    "categoryTypeLocked": "لا يمكن تغيير نوع الفئة بعد إنشائها.",
+    "categoryUpdated": "تم تحديث الفئة",
+    "categoryDeleted": "تم حذف الفئة",
+    "profileUpdated": "تم تحديث الملف الشخصي",
+    "sampleNeedsEmpty": "لا يمكن تحميل البيانات التجريبية إلا في حساب فارغ. امسح بياناتك أولًا.",
+    "sampleLoaded": "تم تحميل {count} معاملة تجريبية",
+    "dataCleared": "تم مسح جميع البيانات",
+    "categoryGone": "هذه الفئة لم تعد موجودة.",
+    "chooseExpenseCategory": "اختر فئة مصروفات.",
+    "chooseIncomeCategory": "اختر فئة دخل.",
+    "transactionAdded": "تمت إضافة المعاملة",
+    "transactionUpdated": "تم تحديث المعاملة",
+    "transactionNotFound": "لم يتم العثور على المعاملة.",
+    "nothingToDelete": "لا يوجد ما يُحذف.",
+    "transactionsDeleted": "{count, plural, one {تم حذف المعاملة} two {تم حذف معاملتين} few {تم حذف # معاملات} many {تم حذف # معاملة} other {تم حذف # معاملة}}",
+    "somethingWentWrong": "حدث خطأ ما. يُرجى المحاولة مرة أخرى."
+  },
+  "transactions": {
+    "title": "المعاملات",
+    "description": "كل ما يدخل ويخرج من أموالك، قابل للبحث والتعديل.",
+    "exportCsv": "تصدير CSV",
+    "add": "إضافة معاملة",
+    "net": "الصافي",
+    "noMatches": "لا توجد معاملات مطابقة",
+    "noneYet": "لا توجد معاملات بعد",
+    "noMatchesBody": "جرّب بحثًا مختلفًا أو امسح عوامل التصفية.",
+    "noneYetBody": "أضف أول دخل أو مصروف لتبدأ المتابعة.",
+    "searchPlaceholder": "ابحث في الأوصاف والملاحظات…",
+    "searchLabel": "البحث في المعاملات",
+    "period": "الفترة",
+    "type": "النوع",
+    "category": "الفئة",
+    "thisMonth": "هذا الشهر",
+    "allTime": "كل الفترات",
+    "allTypes": "كل الأنواع",
+    "allCategories": "كل الفئات",
+    "reset": "إعادة تعيين",
+    "selected": "تم تحديد {count}",
+    "clear": "مسح التحديد",
+    "selectAll": "تحديد الكل",
+    "selectRow": "تحديد {description}",
+    "colDescription": "الوصف",
+    "colCategory": "الفئة",
+    "colDate": "التاريخ",
+    "colAmount": "المبلغ",
+    "colActions": "الإجراءات",
+    "actionsFor": "إجراءات {description}",
+    "deleteTitle": "{count, plural, one {حذف المعاملة؟} two {حذف المعاملتين؟} few {حذف # معاملات؟} many {حذف # معاملة؟} other {حذف # معاملة؟}}",
+    "deleteBody": "{count, plural, one {سيؤدي هذا إلى حذف المعاملة المحددة نهائيًا وتحديث ميزانياتك وتقاريرك. لا يمكن التراجع عن ذلك.} other {سيؤدي هذا إلى حذف المعاملات المحددة نهائيًا وتحديث ميزانياتك وتقاريرك. لا يمكن التراجع عن ذلك.}}",
+    "deleting": "جارٍ الحذف…",
+    "editTitle": "تعديل المعاملة",
+    "editDescription": "حدّث تفاصيل هذه المعاملة.",
+    "addDescription": "سجّل الأموال الواردة أو الصادرة.",
+    "amount": "المبلغ ({currency})",
+    "date": "التاريخ",
+    "descriptionLabel": "الوصف",
+    "expensePlaceholder": "مثال: مشتريات البقالة الأسبوعية",
+    "incomePlaceholder": "مثال: الراتب الشهري",
+    "chooseCategory": "اختر فئة",
+    "notes": "ملاحظات",
+    "optional": "(اختياري)",
+    "notesPlaceholder": "أي شيء يستحق التذكر",
+    "saveChanges": "حفظ التغييرات"
+  },
+  "budgets": {
+    "title": "الميزانيات",
+    "description": "حدود شهرية لكل فئة، مع توقع لما سينتهي إليه إنفاق كل منها.",
+    "totalBudgeted": "إجمالي الميزانيات",
+    "categoriesCount": "{count, plural, zero {لا فئات} one {فئة واحدة} two {فئتان} few {# فئات} many {# فئة} other {# فئة}}",
+    "spent": "المُنفق",
+    "usedLeft": "استُخدم {percent} · المتبقي {amount}",
+    "usedOver": "استُخدم {percent} · تجاوز بمقدار {amount}",
+    "noBudgets": "لا توجد ميزانيات بعد",
+    "projectedEnd": "المتوقع بنهاية الشهر",
+    "final": "النهائي",
+    "daysRemaining": "{count, plural, zero {لم يتبقَّ أي يوم} one {يتبقى يوم واحد} two {يتبقى يومان} few {يتبقى # أيام} many {يتبقى # يومًا} other {يتبقى # يوم}}",
+    "monthComplete": "اكتمل الشهر",
+    "yourBudgets": "ميزانياتك",
+    "yourBudgetsDescription": "يوضح الشريط الباهت ما يُتوقع أن ينتهي إليه إنفاق كل فئة هذا الشهر.",
+    "empty": "لا توجد ميزانيات بعد. اختر فئة من الأسفل وحدّد لها سقفًا شهريًا.",
+    "perMonth": "{amount} / شهريًا",
+    "spentAmount": "أُنفق {amount}",
+    "projectedAmount": "المتوقع {amount}",
+    "left": "المتبقي {amount}",
+    "over": "تجاوز بمقدار {amount}",
+    "unbudgeted": "فئات بلا ميزانية",
+    "unbudgetedDescription": "أضف سقفًا لتصلك التنبيهات قبل أن تتجاوزه.",
+    "thisMonth": "{amount} هذا الشهر",
+    "average": "المتوسط {amount}",
+    "editAria": "تعديل ميزانية {category}",
+    "setBudget": "حدّد ميزانية",
+    "editTitle": "تعديل ميزانية {category}",
+    "setTitle": "تحديد ميزانية {category}",
+    "dialogDescription": "سقف إنفاق شهري يُطبَّق على كل الأشهر.",
+    "monthlyLimit": "السقف الشهري ({currency})",
+    "typical": "تنفق عادةً {amount} شهريًا على هذه الفئة.",
+    "useIt": "استخدمه",
+    "remove": "إزالة",
+    "save": "حفظ الميزانية"
+  },
+  "categories": {
+    "title": "الفئات",
+    "description": "نظّم أموالك بالطريقة التي تفكر بها.",
+    "new": "فئة جديدة",
+    "expenseCategories": "فئات المصروفات",
+    "incomeCategories": "فئات الدخل",
+    "count": "{count, plural, zero {لا فئات} one {فئة واحدة} two {فئتان} few {# فئات} many {# فئة} other {# فئة}}",
+    "transactions": "{count, plural, zero {لا معاملات} one {معاملة واحدة} two {معاملتان} few {# معاملات} many {# معاملة} other {# معاملة}}",
+    "editAria": "تعديل {name}",
+    "deleteAria": "حذف {name}",
+    "addExpense": "إضافة فئة مصروفات",
+    "addIncome": "إضافة فئة دخل",
+    "editTitle": "تعديل الفئة",
+    "dialogDescription": "تجمع الفئات المعاملات لأغراض الميزانيات والتقارير.",
+    "name": "الاسم",
+    "namePlaceholder": "مثال: الحيوانات الأليفة",
+    "color": "اللون",
+    "icon": "الأيقونة",
+    "create": "إنشاء الفئة",
+    "deleteTitle": "حذف «{name}»؟",
+    "deleteWithTransactions": "{count, plural, one {سيتم الإبقاء على المعاملة ووضعها ضمن غير المصنّف.} two {سيتم الإبقاء على المعاملتين ووضعهما ضمن غير المصنّف.} few {سيتم الإبقاء على # معاملات ووضعها ضمن غير المصنّف.} many {سيتم الإبقاء على # معاملة ووضعها ضمن غير المصنّف.} other {سيتم الإبقاء على # معاملة ووضعها ضمن غير المصنّف.}} كما ستُزال أي ميزانية مرتبطة بهذه الفئة.",
+    "deleteEmpty": "لا توجد معاملات في هذه الفئة. ستُزال أي ميزانية مرتبطة بها.",
+    "deleteConfirm": "حذف الفئة",
+    "deleting": "جارٍ الحذف…"
+  },
+  "reports": {
+    "title": "التقارير",
+    "totalIncome": "إجمالي الدخل",
+    "totalExpenses": "إجمالي المصروفات",
+    "netSaved": "صافي المُدّخر",
+    "savingsRate": "معدل الادخار",
+    "trendTitle": "الإنفاق حسب الفئة عبر الوقت",
+    "trendDescription": "المصروفات الشهرية لأهم فئاتك؛ وتُجمع البقية تحت «فئات أخرى».",
+    "trendEmpty": "لا توجد مصروفات مسجلة خلال آخر 12 شهرًا.",
+    "summaryTitle": "الملخص الشهري",
+    "summaryDescription": "الدخل والمصروفات والمدخرات شهرًا بشهر.",
+    "month": "الشهر",
+    "net": "الصافي",
+    "saved": "نسبة الادخار",
+    "total": "الإجمالي",
+    "topTitle": "أهم الفئات",
+    "topDescription": "إجماليات 12 شهرًا والمتوسطات الشهرية.",
+    "perMonth": "{amount}/شهريًا",
+    "alertsTitle": "كل تنبيهات هذا الشهر",
+    "alertsDescription": "كل ما رصده نظام كشف الإنفاق غير المعتاد.",
+    "alertsEmpty": "لا يوجد شيء غير معتاد هذا الشهر."
+  },
+  "settings": {
+    "title": "الإعدادات",
+    "description": "أدِر ملفك الشخصي وتفضيلاتك وبياناتك.",
+    "profile": "الملف الشخصي",
+    "profileDescription": "اسمك وعملة العرض.",
+    "data": "البيانات",
+    "dataDescription": "استكشف التطبيق ببيانات تجريبية، أو ابدأ من جديد.",
+    "sampleTitle": "بيانات تجريبية",
+    "sampleBody": "املأ حسابًا فارغًا بمعاملات وميزانيات واقعية لستة أشهر.",
+    "loadSample": "تحميل بيانات تجريبية",
+    "loadingSample": "جارٍ تحميل البيانات التجريبية…",
+    "resetTitle": "مسح جميع البيانات",
+    "resetBody": "احذف جميع المعاملات والميزانيات والفئات المخصصة.",
+    "name": "الاسم",
+    "email": "البريد الإلكتروني",
+    "currency": "العملة",
+    "currencyHint": "تُستخدم لعرض جميع المبالغ. لا يتم تحويل القيم الحالية.",
+    "saveChanges": "حفظ التغييرات",
+    "resetDialogTitle": "مسح جميع بياناتك المالية؟",
+    "resetDialogBody": "سيؤدي هذا إلى حذف كل المعاملات والميزانيات والفئات المخصصة نهائيًا، ثم استعادة الفئات الافتراضية. سيبقى حسابك نشطًا. لا يمكن التراجع عن ذلك.",
+    "confirmWord": "مسح",
+    "typeToConfirm": "اكتب <word></word> للتأكيد",
+    "resetting": "جارٍ المسح…",
+    "resetConfirm": "مسح البيانات"
+  },
+  "notFound": {
+    "title": "الصفحة غير موجودة",
+    "body": "الصفحة التي تبحث عنها غير موجودة أو تم نقلها.",
+    "home": "العودة إلى الرئيسية"
+  }
+}

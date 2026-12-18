@@ -1,6 +1,7 @@
 "use client";
 
 import { RotateCcw } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 
@@ -17,29 +18,33 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useToastMessage } from "@/i18n/use-toast-message";
 import { resetData } from "@/server/actions/settings";
 
 export function ResetDataButton() {
+  const t = useTranslations("settings");
+  const tc = useTranslations("common");
+  const toastMessage = useToastMessage();
+  const word = t("confirmWord");
   const [pending, startTransition] = useTransition();
   const [confirmText, setConfirmText] = useState("");
   return (
     <AlertDialog onOpenChange={() => setConfirmText("")}>
       <AlertDialogTrigger asChild>
         <Button variant="destructive">
-          <RotateCcw /> Reset all data
+          <RotateCcw /> {t("resetTitle")}
         </Button>
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Reset all financial data?</AlertDialogTitle>
-          <AlertDialogDescription>
-            This permanently deletes every transaction, budget and custom category, then restores
-            the default categories. Your account stays active. This can&apos;t be undone.
-          </AlertDialogDescription>
+          <AlertDialogTitle>{t("resetDialogTitle")}</AlertDialogTitle>
+          <AlertDialogDescription>{t("resetDialogBody")}</AlertDialogDescription>
         </AlertDialogHeader>
         <div className="space-y-2">
           <label htmlFor="confirm-reset" className="text-sm">
-            Type <span className="font-mono font-semibold">RESET</span> to confirm
+            {t.rich("typeToConfirm", {
+              word: () => <span className="font-mono font-semibold">{word}</span>,
+            })}
           </label>
           <Input
             id="confirm-reset"
@@ -49,20 +54,20 @@ export function ResetDataButton() {
           />
         </div>
         <AlertDialogFooter>
-          <AlertDialogCancel disabled={pending}>Cancel</AlertDialogCancel>
+          <AlertDialogCancel disabled={pending}>{tc("cancel")}</AlertDialogCancel>
           <AlertDialogAction
             variant="destructive"
-            disabled={pending || confirmText !== "RESET"}
+            disabled={pending || confirmText.trim() !== word}
             onClick={(e) => {
               e.preventDefault();
               startTransition(async () => {
                 const result = await resetData();
-                if (result.ok) toast.success(result.message);
-                else toast.error(result.error);
+                if (result.ok) toast.success(toastMessage(result.message));
+                else toast.error(toastMessage(result.error));
               });
             }}
           >
-            {pending ? "Resetting…" : "Reset data"}
+            {pending ? t("resetting") : t("resetConfirm")}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

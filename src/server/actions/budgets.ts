@@ -20,8 +20,8 @@ export async function saveBudget(input: BudgetInput): Promise<ActionResult> {
     .select({ id: category.id, type: category.type })
     .from(category)
     .where(and(eq(category.id, categoryId), eq(category.userId, user.id)));
-  if (!owned) return failure("Category not found.");
-  if (owned.type !== "expense") return failure("Budgets can only be set on expense categories.");
+  if (!owned) return failure("categoryNotFound");
+  if (owned.type !== "expense") return failure("budgetExpenseOnly");
 
   const minor = toMinorUnits(amount);
   await db
@@ -33,7 +33,7 @@ export async function saveBudget(input: BudgetInput): Promise<ActionResult> {
     });
 
   refresh();
-  return { ok: true, message: "Budget saved" };
+  return { ok: true, message: "budgetSaved" };
 }
 
 export async function deleteBudget(categoryId: string): Promise<ActionResult> {
@@ -42,5 +42,5 @@ export async function deleteBudget(categoryId: string): Promise<ActionResult> {
     .delete(budget)
     .where(and(eq(budget.userId, user.id), eq(budget.categoryId, String(categoryId))));
   refresh();
-  return { ok: true, message: "Budget removed" };
+  return { ok: true, message: "budgetRemoved" };
 }

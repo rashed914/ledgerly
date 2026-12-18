@@ -1,7 +1,9 @@
-import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
 
 import { CategoryIcon } from "@/components/category-icon";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { localizeCategoryName } from "@/i18n/category-names";
+import { Link } from "@/i18n/navigation";
 import { formatMoney, formatPercent } from "@/lib/money";
 import type { DashboardData } from "@/server/queries";
 
@@ -16,21 +18,26 @@ export function CategoryBreakdown({
   currency: string;
   month: string;
 }) {
+  const t = useTranslations("cards");
+  const locale = useLocale();
   const max = items[0]?.amount ?? 0;
   return (
     <Card className="h-full">
       <CardHeader>
-        <CardTitle>Spending by category</CardTitle>
+        <CardTitle>{t("breakdownTitle")}</CardTitle>
         <CardDescription>
           {items.length > 0
-            ? `${formatMoney(total, currency)} across ${items.length} categories`
-            : "No expenses this month"}
+            ? t("breakdownSummary", {
+                total: formatMoney(total, currency, { locale }),
+                count: items.length,
+              })
+            : t("noExpenses")}
         </CardDescription>
       </CardHeader>
       <CardContent>
         {items.length === 0 ? (
           <p className="rounded-lg border border-dashed py-10 text-center text-sm text-muted-foreground">
-            Expenses you add will be broken down here.
+            {t("breakdownEmpty")}
           </p>
         ) : (
           <>
@@ -42,7 +49,7 @@ export function CategoryBreakdown({
               {items.map((item) => (
                 <div
                   key={item.categoryId ?? "none"}
-                  className="h-full first:rounded-l-full last:rounded-r-full"
+                  className="h-full first:rounded-s-full last:rounded-e-full"
                   style={{ width: `${item.share * 100}%`, backgroundColor: item.color }}
                 />
               ))}
@@ -58,12 +65,12 @@ export function CategoryBreakdown({
                     <div className="min-w-0 flex-1 space-y-1.5">
                       <div className="flex items-baseline justify-between gap-2 text-sm">
                         <span className="truncate font-medium group-hover:underline">
-                          {item.name}
+                          {localizeCategoryName(item.name, locale)}
                         </span>
                         <span className="tabular shrink-0">
-                          {formatMoney(item.amount, currency)}
-                          <span className="ml-1.5 text-xs text-muted-foreground">
-                            {formatPercent(item.share)}
+                          {formatMoney(item.amount, currency, { locale })}
+                          <span className="ms-1.5 text-xs text-muted-foreground">
+                            {formatPercent(item.share, 0, locale)}
                           </span>
                         </span>
                       </div>
@@ -83,11 +90,14 @@ export function CategoryBreakdown({
             </ul>
             {items.length > 7 ? (
               <p className="mt-4 text-xs text-muted-foreground">
-                + {items.length - 7} more categories totaling{" "}
-                {formatMoney(
-                  items.slice(7).reduce((s, i) => s + i.amount, 0),
-                  currency,
-                )}
+                {t("moreCategories", {
+                  count: items.length - 7,
+                  total: formatMoney(
+                    items.slice(7).reduce((s, i) => s + i.amount, 0),
+                    currency,
+                    { locale },
+                  ),
+                })}
               </p>
             ) : null}
           </>

@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2 } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import { useTransition } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -16,6 +17,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { useFieldError } from "@/i18n/use-field-error";
+import { useToastMessage } from "@/i18n/use-toast-message";
 import { CURRENCIES } from "@/lib/constants";
 import { profileSchema, type ProfileValues } from "@/lib/validations";
 import { updateProfile } from "@/server/actions/settings";
@@ -29,6 +32,12 @@ export function ProfileForm({
   email: string;
   currency: string;
 }) {
+  const t = useTranslations("settings");
+  const locale = useLocale();
+  const fieldError = useFieldError();
+  const toastMessage = useToastMessage();
+  const currencyNames =
+    locale === "en" ? null : new Intl.DisplayNames([locale], { type: "currency" });
   const [pending, startTransition] = useTransition();
   const form = useForm<ProfileValues>({
     resolver: zodResolver(profileSchema),
@@ -39,29 +48,29 @@ export function ProfileForm({
     startTransition(async () => {
       const result = await updateProfile(values);
       if (result.ok) {
-        toast.success(result.message);
+        toast.success(toastMessage(result.message));
         form.reset(values);
-      } else toast.error(result.error);
+      } else toast.error(toastMessage(result.error));
     });
 
   return (
     <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="space-y-6">
       <FieldGroup className="gap-5">
         <Field data-invalid={!!form.formState.errors.name}>
-          <FieldLabel htmlFor="name">Name</FieldLabel>
+          <FieldLabel htmlFor="name">{t("name")}</FieldLabel>
           <Input id="name" autoComplete="name" {...form.register("name")} />
-          <FieldError errors={[form.formState.errors.name]} />
+          <FieldError errors={[fieldError(form.formState.errors.name)]} />
         </Field>
         <Field>
-          <FieldLabel htmlFor="email">Email</FieldLabel>
-          <Input id="email" value={email} disabled readOnly />
+          <FieldLabel htmlFor="email">{t("email")}</FieldLabel>
+          <Input id="email" value={email} disabled readOnly dir="ltr" />
         </Field>
         <Controller
           control={form.control}
           name="currency"
           render={({ field }) => (
             <Field>
-              <FieldLabel htmlFor="currency">Currency</FieldLabel>
+              <FieldLabel htmlFor="currency">{t("currency")}</FieldLabel>
               <Select value={field.value} onValueChange={field.onChange}>
                 <SelectTrigger id="currency" className="w-full">
                   <SelectValue />
@@ -70,21 +79,19 @@ export function ProfileForm({
                   {CURRENCIES.map((c) => (
                     <SelectItem key={c.code} value={c.code}>
                       <span className="w-10 font-mono text-xs text-muted-foreground">{c.code}</span>
-                      {c.label}
+                      {currencyNames?.of(c.code) ?? c.label}
                     </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
-              <FieldDescription>
-                Used to display all amounts. Existing values are not converted.
-              </FieldDescription>
+              <FieldDescription>{t("currencyHint")}</FieldDescription>
             </Field>
           )}
         />
       </FieldGroup>
       <Button type="submit" disabled={pending || !form.formState.isDirty}>
         {pending ? <Loader2 className="animate-spin" /> : null}
-        Save changes
+        {t("saveChanges")}
       </Button>
     </form>
   );

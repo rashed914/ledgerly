@@ -1,13 +1,17 @@
 "use client";
 
 import { Database, Loader2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useTransition } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
+import { useToastMessage } from "@/i18n/use-toast-message";
 import { loadSampleData } from "@/server/actions/settings";
 
 export function SampleDataButton({ variant = "outline" }: { variant?: "default" | "outline" }) {
+  const t = useTranslations("settings");
+  const toastMessage = useToastMessage();
   const [pending, startTransition] = useTransition();
   return (
     <Button
@@ -16,13 +20,13 @@ export function SampleDataButton({ variant = "outline" }: { variant?: "default" 
       onClick={() =>
         startTransition(async () => {
           const result = await loadSampleData();
-          if (result.ok) toast.success(result.message);
-          else toast.error(result.error);
+          if (result.ok) toast.success(toastMessage(result.message, result.values));
+          else toast.error(toastMessage(result.error));
         })
       }
     >
       {pending ? <Loader2 className="animate-spin" /> : <Database />}
-      {pending ? "Loading sample data…" : "Load sample data"}
+      {pending ? t("loadingSample") : t("loadSample")}
     </Button>
   );
 }

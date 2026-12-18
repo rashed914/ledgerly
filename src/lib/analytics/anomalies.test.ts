@@ -40,7 +40,6 @@ const base = {
   today: "2026-11-30",
   categories,
   budgets: [],
-  currency: "USD",
 };
 
 describe("buildInsights", () => {
@@ -61,7 +60,9 @@ describe("buildInsights", () => {
     expect(spike).toBeDefined();
     expect(spike!.change).toBeCloseTo(0.6, 5);
     expect(spike!.severity).toBe("warning");
-    expect(spike!.message).toContain("60% more on Food & Dining");
+    expect(spike!.message).toBe("categorySpike");
+    expect(spike!.values.category).toBe("Food & Dining");
+    expect(spike!.values.ratio).toBeCloseTo(0.6, 5);
   });
 
   it("does not flag normal spending", () => {
@@ -174,7 +175,8 @@ describe("buildInsights", () => {
       transactions: [...history(), ...current],
     });
     const large = insights.find((i) => i.kind === "large-transaction");
-    expect(large?.message).toContain("Anniversary dinner");
+    expect(large?.message).toBe("largeTransaction");
+    expect(large?.values.description).toBe("Anniversary dinner");
   });
 
   it("returns nothing for a month that has not started", () => {

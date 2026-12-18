@@ -1,15 +1,17 @@
+import { LanguageSwitcher } from "@/components/language-switcher";
 import { AppSidebar } from "@/components/shell/app-sidebar";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 
-export default function AppLayout({ children }: LayoutProps<"/">) {
+export default function AppLayout({ children }: LayoutProps<"/[locale]">) {
   return (
     <SidebarProvider>
       <AppSidebar />
       <SidebarInset>
         <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center gap-2 rounded-t-xl border-b bg-background/80 px-4 backdrop-blur supports-backdrop-filter:bg-background/60">
-          <SidebarTrigger className="-ml-1" />
-          <div className="ml-auto flex items-center gap-1">
+          <SidebarTrigger className="-ms-1" />
+          <div className="ms-auto flex items-center gap-1">
+            <LanguageSwitcher />
             <ThemeToggle />
           </div>
         </header>

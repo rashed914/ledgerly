@@ -20,39 +20,45 @@ export function currencyStep(currency: string): string {
   return digits === 0 ? "1" : `0.${"0".repeat(digits - 1)}1`;
 }
 
-function getFormatter(currency: string, compact: boolean, whole: boolean) {
-  const key = `${currency}:${compact}:${whole}`;
+type MoneyOptions = {
+  compact?: boolean;
+  signed?: boolean;
+  /** Round to the main unit, for estimates where decimals imply false precision. */
+  whole?: boolean;
+  /** App locale ("en" or "ar"). */
+  locale?: string;
+};
+
+function intlTag(locale: string) {
+  // Arabic keeps Western digits (see i18n/routing).
+  return locale === "ar" ? "ar-u-nu-latn" : "en-US";
+}
+
+function getFormatter(currency: string, options: MoneyOptions) {
+  const { compact = false, signed = false, whole = false, locale = "en" } = options;
+  const key = `${currency}:${compact}:${signed}:${whole}:${locale}`;
   let formatter = formatterCache.get(key);
   if (!formatter) {
     const digits = whole ? 0 : currencyFractionDigits(currency);
-    formatter = new Intl.NumberFormat("en-US", {
+    formatter = new Intl.NumberFormat(intlTag(locale), {
       style: "currency",
       currency,
       notation: compact ? "compact" : "standard",
       maximumFractionDigits: compact ? Math.min(digits, 1) : digits,
       minimumFractionDigits: compact ? 0 : digits,
+      signDisplay: signed ? "exceptZero" : "auto",
     });
     formatterCache.set(key, formatter);
   }
   return formatter;
 }
 
-/**
- * Formats an amount in minor units as a localized currency string.
- * `whole` rounds to the main unit, for estimates where decimals would imply
- * false precision.
- */
-export function formatMoney(
-  minor: number,
-  currency = "USD",
-  options: { compact?: boolean; signed?: boolean; whole?: boolean } = {},
-) {
-  const value = getFormatter(currency, options.compact ?? false, options.whole ?? false).format(
-    Math.abs(minor) / MINOR_UNITS_PER_UNIT,
-  );
-  if (minor < 0) return `-${value}`;
-  if (options.signed && minor > 0) return `+${value}`;
-  return value;
+/** Formats an amount in minor units as a localized currency string. */
+export function formatMoney(minor: number, currency = "USD", options: MoneyOptions = {}) {
+  const text = getFormatter(currency, options).format(minor / MINOR_UNITS_PER_UNIT);
+  // In right-to-left text a Latin symbol such as "US$" would render as "$US";
+  // isolating it keeps its own reading order.
+  return options.locale === "ar" ? text.replace(/[A-Z]+[^\s\d]*/g, "\u2066$&\u2069") : text;
 }
 
 /** Converts a user-entered decimal amount (e.g. "12.5") into minor units. */
@@ -67,6 +73,10 @@ export function fromMinorUnits(minor: number): number {
   return minor / MINOR_UNITS_PER_UNIT;
 }
 
-export function formatPercent(ratio: number, fractionDigits = 0) {
-  return `${(ratio * 100).toFixed(fractionDigits)}%`;
+export function formatPercent(ratio: number, fractionDigits = 0, locale = "en") {
+  return new Intl.NumberFormat(intlTag(locale), {
+    style: "percent",
+    maximumFractionDigits: fractionDigits,
+    minimumFractionDigits: fractionDigits,
+  }).format(ratio);
 }

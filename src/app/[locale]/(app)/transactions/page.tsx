@@ -1,5 +1,6 @@
 import { ArrowLeftRight, Download } from "lucide-react";
 import type { Metadata } from "next";
+import { getLocale, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
 import { AddTransactionButton } from "@/components/features/transactions/add-transaction-button";
@@ -24,9 +25,12 @@ import { parseTransactionFilters } from "@/lib/transaction-filters";
 import { getCategories, getTransactions } from "@/server/queries";
 import { requireUser } from "@/server/session";
 
-export const metadata: Metadata = { title: "Transactions" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("transactions");
+  return { title: t("title") };
+}
 
-export default function TransactionsPage({ searchParams }: PageProps<"/transactions">) {
+export default function TransactionsPage({ searchParams }: PageProps<"/[locale]/transactions">) {
   return (
     <Suspense fallback={<TransactionsSkeleton />}>
       <Transactions searchParams={searchParams} />
@@ -37,9 +41,12 @@ export default function TransactionsPage({ searchParams }: PageProps<"/transacti
 async function Transactions({
   searchParams,
 }: {
-  searchParams: PageProps<"/transactions">["searchParams"];
+  searchParams: PageProps<"/[locale]/transactions">["searchParams"];
 }) {
   const user = await requireUser();
+  const t = await getTranslations("transactions");
+  const tc = await getTranslations("common");
+  const locale = await getLocale();
   const params = await searchParams;
   const currentMonth = toMonthKey(new Date());
   const filters = parseTransactionFilters(params, currentMonth);
@@ -74,13 +81,13 @@ async function Transactions({
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Transactions"
-        description="Every dollar in and out, searchable and editable."
+        title={t("title")}
+        description={t("description")}
         actions={
           <>
             <Button variant="outline" asChild>
               <a href={urlFor("/api/export")} download>
-                <Download /> Export CSV
+                <Download /> {t("exportCsv")}
               </a>
             </Button>
             <AddTransactionButton categories={categoryOptions} currency={user.currency} />
@@ -99,21 +106,21 @@ async function Transactions({
         categories={categoryOptions}
       />
 
-      <dl className="grid grid-cols-3 divide-x rounded-xl border bg-card text-sm shadow-xs">
+      <dl className="grid grid-cols-3 divide-x rounded-xl border bg-card text-sm shadow-xs rtl:divide-x-reverse">
         {[
           {
-            label: "Income",
-            value: formatMoney(data.summary.income, user.currency),
+            label: tc("income"),
+            value: formatMoney(data.summary.income, user.currency, { locale }),
             className: "text-positive",
           },
           {
-            label: "Expenses",
-            value: formatMoney(data.summary.expense, user.currency),
+            label: tc("expenses"),
+            value: formatMoney(data.summary.expense, user.currency, { locale }),
             className: "",
           },
           {
-            label: "Net",
-            value: formatMoney(net, user.currency, { signed: true }),
+            label: t("net"),
+            value: formatMoney(net, user.currency, { signed: true, locale }),
             className: net < 0 ? "text-negative" : "text-positive",
           },
         ].map((s) => (
@@ -133,13 +140,9 @@ async function Transactions({
               <EmptyMedia variant="icon">
                 <ArrowLeftRight />
               </EmptyMedia>
-              <EmptyTitle>
-                {filtered ? "No matching transactions" : "No transactions yet"}
-              </EmptyTitle>
+              <EmptyTitle>{filtered ? t("noMatches") : t("noneYet")}</EmptyTitle>
               <EmptyDescription>
-                {filtered
-                  ? "Try a different search or clear the filters."
-                  : "Add your first income or expense to start tracking."}
+                {filtered ? t("noMatchesBody") : t("noneYetBody")}
               </EmptyDescription>
             </EmptyHeader>
             {!filtered ? (

@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale, useTranslations } from "next-intl";
 import { Area, Bar, BarChart, CartesianGrid, ComposedChart, Line, XAxis, YAxis } from "recharts";
 
 import {
@@ -17,11 +18,6 @@ import { formatMoney } from "@/lib/money";
 /*                         Income vs. expenses (12 mo)                         */
 /* -------------------------------------------------------------------------- */
 
-const cashflowConfig = {
-  income: { label: "Income", color: "var(--income)" },
-  expenses: { label: "Expenses", color: "var(--expense)" },
-} satisfies ChartConfig;
-
 export function CashflowChart({
   data,
   currency,
@@ -29,8 +25,16 @@ export function CashflowChart({
   data: { month: string; income: number; expenses: number; net: number }[];
   currency: string;
 }) {
+  const t = useTranslations("charts");
+  const locale = useLocale();
+  const dir = locale === "ar" ? "rtl" : "ltr";
+  const cashflowConfig = {
+    income: { label: t("income"), color: "var(--income)" },
+    expenses: { label: t("expenses"), color: "var(--expense)" },
+  } satisfies ChartConfig;
   return (
-    <ChartContainer config={cashflowConfig} className="aspect-auto h-72 w-full">
+    // Time runs left to right in both languages, as in most Arabic finance apps.
+    <ChartContainer config={cashflowConfig} className="aspect-auto h-72 w-full" dir="ltr">
       <BarChart data={data} barGap={2} margin={{ top: 8, right: 4, left: 4, bottom: 0 }}>
         <CartesianGrid vertical={false} strokeDasharray="3 3" />
         <XAxis
@@ -38,23 +42,23 @@ export function CashflowChart({
           tickLine={false}
           axisLine={false}
           tickMargin={8}
-          tickFormatter={formatMonthShort}
+          tickFormatter={(m: string) => formatMonthShort(m, locale)}
         />
         <YAxis
           width={56}
           tickLine={false}
           axisLine={false}
-          tickFormatter={(v: number) => formatMoney(v, currency, { compact: true })}
+          tickFormatter={(v: number) => formatMoney(v, currency, { compact: true, locale })}
         />
         <ChartTooltip
           cursor={{ fillOpacity: 0.5 }}
           content={
             <ChartTooltipContent
               labelFormatter={(_, payload) =>
-                formatMonth(String(payload?.[0]?.payload?.month ?? ""))
+                formatMonth(String(payload?.[0]?.payload?.month ?? ""), "long", locale)
               }
               formatter={(value, name, item) => (
-                <div className="flex w-full items-center justify-between gap-4">
+                <div className="flex w-full items-center justify-between gap-4" dir={dir}>
                   <span className="flex items-center gap-1.5 text-muted-foreground">
                     <span
                       className="size-2.5 rounded-[3px]"
@@ -63,7 +67,7 @@ export function CashflowChart({
                     {cashflowConfig[name as keyof typeof cashflowConfig]?.label}
                   </span>
                   <span className="tabular font-medium text-foreground">
-                    {formatMoney(Number(value), currency)}
+                    {formatMoney(Number(value), currency, { locale })}
                   </span>
                 </div>
               )}
@@ -87,12 +91,6 @@ export function CashflowChart({
 /*                    Cumulative spending with month forecast                  */
 /* -------------------------------------------------------------------------- */
 
-const trendConfig = {
-  actual: { label: "Spent", color: "var(--income)" },
-  projected: { label: "Forecast", color: "var(--income)" },
-  typical: { label: "Typical month", color: "var(--plot-muted)" },
-} satisfies ChartConfig;
-
 export function SpendingTrendChart({
   data,
   currency,
@@ -105,16 +103,24 @@ export function SpendingTrendChart({
   }[];
   currency: string;
 }) {
+  const t = useTranslations("charts");
+  const locale = useLocale();
+  const dir = locale === "ar" ? "rtl" : "ltr";
+  const trendConfig = {
+    actual: { label: t("spent"), color: "var(--income)" },
+    projected: { label: t("forecast"), color: "var(--income)" },
+    typical: { label: t("typical"), color: "var(--plot-muted)" },
+  } satisfies ChartConfig;
   const hasTypical = data.some((d) => d.typical !== null);
   const hasProjection = data.some((d) => d.projected !== null);
   const legend = [
-    { label: "Spent", dash: undefined, color: "var(--income)" },
-    ...(hasProjection ? [{ label: "Forecast", dash: "5 3", color: "var(--income)" }] : []),
-    ...(hasTypical ? [{ label: "Typical month", dash: "1.5 3", color: "var(--plot-muted)" }] : []),
+    { label: t("spent"), dash: undefined, color: "var(--income)" },
+    ...(hasProjection ? [{ label: t("forecast"), dash: "5 3", color: "var(--income)" }] : []),
+    ...(hasTypical ? [{ label: t("typical"), dash: "1.5 3", color: "var(--plot-muted)" }] : []),
   ];
   return (
     <div className="space-y-2">
-      <ChartContainer config={trendConfig} className="aspect-auto h-64 w-full">
+      <ChartContainer config={trendConfig} className="aspect-auto h-64 w-full" dir="ltr">
         <ComposedChart data={data} margin={{ top: 8, right: 8, left: 4, bottom: 0 }}>
           <defs>
             <linearGradient id="fill-actual" x1="0" y1="0" x2="0" y2="1">
@@ -135,15 +141,15 @@ export function SpendingTrendChart({
             width={56}
             tickLine={false}
             axisLine={false}
-            tickFormatter={(v: number) => formatMoney(v, currency, { compact: true })}
+            tickFormatter={(v: number) => formatMoney(v, currency, { compact: true, locale })}
           />
           <ChartTooltip
             content={
               <ChartTooltipContent
-                labelFormatter={(_, payload) => `Day ${payload?.[0]?.payload?.day ?? ""}`}
+                labelFormatter={(_, payload) => t("day", { day: payload?.[0]?.payload?.day ?? "" })}
                 formatter={(value, name, item) =>
                   value === null || value === undefined ? null : (
-                    <div className="flex w-full items-center justify-between gap-4">
+                    <div className="flex w-full items-center justify-between gap-4" dir={dir}>
                       <span className="flex items-center gap-1.5 text-muted-foreground">
                         <span
                           className="h-0.5 w-3 rounded-full"
@@ -152,7 +158,7 @@ export function SpendingTrendChart({
                         {trendConfig[name as keyof typeof trendConfig]?.label}
                       </span>
                       <span className="tabular font-medium text-foreground">
-                        {formatMoney(Number(value), currency)}
+                        {formatMoney(Number(value), currency, { locale })}
                       </span>
                     </div>
                   )

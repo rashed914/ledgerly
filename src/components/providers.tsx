@@ -1,17 +1,25 @@
 "use client";
 
 import { ThemeProvider } from "next-themes";
+import { Direction } from "radix-ui";
 
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 
-export function Providers({ children }: { children: React.ReactNode }) {
+export function Providers({ children, dir }: { children: React.ReactNode; dir: "ltr" | "rtl" }) {
   return (
     <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
-      <TooltipProvider delayDuration={150}>
-        {children}
-        <Toaster position="bottom-right" richColors closeButton />
-      </TooltipProvider>
+      <Direction.Provider dir={dir}>
+        <TooltipProvider delayDuration={150}>
+          {children}
+          <Toaster
+            position={dir === "rtl" ? "bottom-left" : "bottom-right"}
+            dir={dir}
+            richColors
+            closeButton
+          />
+        </TooltipProvider>
+      </Direction.Provider>
     </ThemeProvider>
   );
 }

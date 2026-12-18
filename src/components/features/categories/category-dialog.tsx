@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Check, Loader2 } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
@@ -21,6 +22,9 @@ import {
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { localizeCategoryName } from "@/i18n/category-names";
+import { useFieldError } from "@/i18n/use-field-error";
+import { useToastMessage } from "@/i18n/use-toast-message";
 import { CATEGORY_COLORS, CATEGORY_ICONS, type CategoryIcon } from "@/lib/constants";
 import type { CategoryOption } from "@/lib/types";
 import { categorySchema, type CategoryValues } from "@/lib/validations";
@@ -35,11 +39,18 @@ export function CategoryDialog({
   defaultType?: "income" | "expense";
   trigger: React.ReactNode;
 }) {
+  const t = useTranslations("categories");
+  const tc = useTranslations("common");
+  const locale = useLocale();
+  const fieldError = useFieldError();
+  const toastMessage = useToastMessage();
   const [open, setOpen] = useState(false);
   const [pending, startTransition] = useTransition();
+  // Built-in names are shown translated; saving one unchanged keeps the original.
+  const shownName = category ? localizeCategoryName(category.name, locale) : "";
   const defaults: CategoryValues = category
     ? {
-        name: category.name,
+        name: shownName,
         type: category.type,
         color: category.color,
         icon: category.icon as CategoryIcon,
@@ -50,16 +61,18 @@ export function CategoryDialog({
     defaultValues: defaults,
   });
 
-  const onSubmit = (values: CategoryValues) =>
+  const onSubmit = (input: CategoryValues) =>
     startTransition(async () => {
+      const values =
+        category && input.name.trim() === shownName ? { ...input, name: category.name } : input;
       const result = category
         ? await updateCategory(category.id, values)
         : await createCategory(values);
       if (!result.ok) {
-        toast.error(result.error);
+        toast.error(toastMessage(result.error));
         return;
       }
-      toast.success(result.message);
+      toast.success(toastMessage(result.message));
       setOpen(false);
     });
 
@@ -76,10 +89,8 @@ export function CategoryDialog({
       <DialogTrigger asChild>{trigger}</DialogTrigger>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>{category ? "Edit category" : "New category"}</DialogTitle>
-          <DialogDescription>
-            Categories group transactions for budgets and reports.
-          </DialogDescription>
+          <DialogTitle>{category ? t("editTitle") : t("new")}</DialogTitle>
+          <DialogDescription>{t("dialogDescription")}</DialogDescription>
         </DialogHeader>
         <form onSubmit={form.handleSubmit(onSubmit)} noValidate>
           <FieldGroup className="gap-5">
@@ -96,32 +107,32 @@ export function CategoryDialog({
                     onValueChange={(v) => v && field.onChange(v)}
                   >
                     <ToggleGroupItem value="expense" className="flex-1">
-                      Expense
+                      {tc("expense")}
                     </ToggleGroupItem>
                     <ToggleGroupItem value="income" className="flex-1">
-                      Income
+                      {tc("income")}
                     </ToggleGroupItem>
                   </ToggleGroup>
                 )}
               />
             ) : null}
             <Field data-invalid={!!form.formState.errors.name}>
-              <FieldLabel htmlFor="category-name">Name</FieldLabel>
+              <FieldLabel htmlFor="category-name">{t("name")}</FieldLabel>
               <Input
                 id="category-name"
                 autoFocus
-                placeholder="e.g. Pets"
+                placeholder={t("namePlaceholder")}
                 {...form.register("name")}
               />
-              <FieldError errors={[form.formState.errors.name]} />
+              <FieldError errors={[fieldError(form.formState.errors.name)]} />
             </Field>
             <Controller
               control={form.control}
               name="color"
               render={({ field }) => (
                 <Field>
-                  <FieldLabel>Color</FieldLabel>
-                  <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Color">
+                  <FieldLabel>{t("color")}</FieldLabel>
+                  <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t("color")}>
                     {CATEGORY_COLORS.map((c) => (
                       <button
                         key={c}
@@ -145,8 +156,12 @@ export function CategoryDialog({
               name="icon"
               render={({ field }) => (
                 <Field>
-                  <FieldLabel>Icon</FieldLabel>
-                  <div className="grid grid-cols-9 gap-1.5" role="radiogroup" aria-label="Icon">
+                  <FieldLabel>{t("icon")}</FieldLabel>
+                  <div
+                    className="grid grid-cols-9 gap-1.5"
+                    role="radiogroup"
+                    aria-label={t("icon")}
+                  >
                     {CATEGORY_ICONS.map((name) => {
                       const Icon = ICONS[name];
                       const active = field.value === name;
@@ -183,11 +198,11 @@ export function CategoryDialog({
           </FieldGroup>
           <DialogFooter className="mt-6">
             <Button type="button" variant="outline" onClick={() => setOpen(false)}>
-              Cancel
+              {tc("cancel")}
             </Button>
             <Button type="submit" disabled={pending}>
               {pending ? <Loader2 className="animate-spin" /> : null}
-              {category ? "Save changes" : "Create category"}
+              {category ? tc("save") : t("create")}
             </Button>
           </DialogFooter>
         </form>

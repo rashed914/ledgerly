@@ -1,8 +1,14 @@
 import { addMonths, dayOfMonth, daysInMonth, monthOf, monthProgress } from "@/lib/dates";
-import { formatMoney, formatPercent } from "@/lib/money";
 
 import { forecastMonthEnd } from "./forecast";
-import type { AnalyticsTransaction, CategoryRef, Insight, InsightSeverity } from "./types";
+import {
+  UNCATEGORIZED_NAME,
+  UNKNOWN_CATEGORY_NAME,
+  type AnalyticsTransaction,
+  type CategoryRef,
+  type Insight,
+  type InsightSeverity,
+} from "./types";
 
 export type InsightsInput = {
   /** Month being analysed (`YYYY-MM`). */
@@ -13,7 +19,6 @@ export type InsightsInput = {
   transactions: AnalyticsTransaction[];
   categories: Map<string, CategoryRef>;
   budgets: { categoryId: string; amount: number }[];
-  currency: string;
   lookbackMonths?: number;
 };
 
@@ -67,7 +72,8 @@ function median(values: number[]) {
 
 /**
  * Compares the analysed month against the user's recent history and
- * produces human-readable alerts ("You spent 60% more on Food this month").
+ * produces alerts ("You spent 60% more on Food this month"). Each alert
+ * carries a message type and raw values; the UI composes the localized text.
  *
  * For a month in progress, comparisons use the same window of days in
  * previous months (e.g. the 1st–14th), so mid-month alerts are fair.
@@ -78,18 +84,15 @@ export function buildInsights({
   transactions,
   categories,
   budgets,
-  currency,
   lookbackMonths = 3,
 }: InsightsInput): Insight[] {
   const insights: Insight[] = [];
-  const money = (cents: number) => formatMoney(cents, currency);
   const nameOf = (id: string) =>
-    id === UNCATEGORIZED ? "Uncategorized" : (categories.get(id)?.name ?? "Unknown category");
+    id === UNCATEGORIZED ? UNCATEGORIZED_NAME : (categories.get(id)?.name ?? UNKNOWN_CATEGORY_NAME);
 
   const { elapsedDays, totalDays } = monthProgress(month, today);
   if (elapsedDays === 0) return [];
   const inProgress = elapsedDays < totalDays;
-  const periodLabel = inProgress ? "so far this month" : "this month";
 
   const priorMonths = Array.from({ length: lookbackMonths }, (_, i) => addMonths(month, -(i + 1)));
 
@@ -164,8 +167,8 @@ export function buildInsights({
         id: `budget-exceeded:${b.categoryId}`,
         kind: "budget-exceeded",
         severity: "critical",
-        title: `${name} budget exceeded`,
-        message: `You've spent ${money(spent)} of your ${money(b.amount)} ${name} budget — ${money(spent - b.amount)} over.`,
+        message: "budgetExceeded",
+        values: { category: name, spent, budget: b.amount, over: spent - b.amount },
         categoryId: b.categoryId,
         amount: spent,
         baseline: b.amount,
@@ -195,8 +198,8 @@ export function buildInsights({
         id: `budget-at-risk:${b.categoryId}`,
         kind: "budget-at-risk",
         severity: "warning",
-        title: `${name} budget at risk`,
-        message: `At your current pace you're heading for about ${money(projected)} on ${name} — ${money(projected - b.amount)} over your ${money(b.amount)} budget.`,
+        message: "budgetProjected",
+        values: { category: name, projected, budget: b.amount, over: projected - b.amount },
         categoryId: b.categoryId,
         amount: projected,
         baseline: b.amount,
@@ -207,8 +210,8 @@ export function buildInsights({
         id: `budget-at-risk:${b.categoryId}`,
         kind: "budget-at-risk",
         severity: "warning",
-        title: `${name} budget almost used`,
-        message: `You've used ${formatPercent(spent / b.amount)} of your ${name} budget with ${totalDays - elapsedDays} days to go.`,
+        message: "budgetAlmostUsed",
+        values: { category: name, ratio: spent / b.amount, daysLeft: totalDays - elapsedDays },
         categoryId: b.categoryId,
         amount: spent,
         baseline: b.amount,
@@ -218,10 +221,8 @@ export function buildInsights({
 
   /* --------------------------- Comparisons ---------------------------- */
   if (months > 0) {
-    const material = Math.max(baselineTotal * THRESHOLDS.materiality, 100);
-    const comparison = inProgress
-      ? `by this point in the month on average`
-      : `on average over the previous ${months === 1 ? "month" : `${months} months`}`;
+    const material = Math.max(baselineTotal * THRESHOLDS.materiality, 1_000);
+    const period = { inProgress, months };
 
     // Total spending
     if (baselineTotal > 0) {
@@ -231,8 +232,13 @@ export function buildInsights({
           id: "total-spike",
           kind: "total-spike",
           severity: "warning",
-          title: "Overall spending is up",
-          message: `You've spent ${formatPercent(change)} more ${periodLabel} than usual — ${money(current.total)} vs. ${money(Math.round(baselineTotal))} ${comparison}.`,
+          message: "totalSpike",
+          values: {
+            ...period,
+            ratio: change,
+            spent: current.total,
+            usual: Math.round(baselineTotal),
+          },
           change,
           amount: current.total,
           baseline: Math.round(baselineTotal),
@@ -242,8 +248,13 @@ export function buildInsights({
           id: "total-drop",
           kind: "category-drop",
           severity: "positive",
-          title: "Spending is down",
-          message: `Nice work — you've spent ${formatPercent(Math.abs(change))} less ${periodLabel} than usual (${money(current.total)} vs. ${money(Math.round(baselineTotal))}).`,
+          message: "totalDrop",
+          values: {
+            ...period,
+            ratio: Math.abs(change),
+            spent: current.total,
+            usual: Math.round(baselineTotal),
+          },
           change,
           amount: current.total,
           baseline: Math.round(baselineTotal),
@@ -265,8 +276,8 @@ export function buildInsights({
             id: `new-spending:${key}`,
             kind: "new-spending",
             severity: "info",
-            title: `New spending on ${name}`,
-            message: `You've spent ${money(spent)} on ${name} ${periodLabel}, which you don't usually spend on.`,
+            message: "newSpending",
+            values: { ...period, category: name, spent },
             categoryId,
             amount: spent,
             baseline: 0,
@@ -283,8 +294,8 @@ export function buildInsights({
           id: `category-spike:${key}`,
           kind: "category-spike",
           severity: change >= THRESHOLDS.strongSpike ? "warning" : "info",
-          title: `${name} spending up ${formatPercent(change)}`,
-          message: `You spent ${formatPercent(change)} more on ${name} ${periodLabel} — ${money(spent)} vs. ${money(Math.round(avg))} ${comparison}.`,
+          message: "categorySpike",
+          values: { ...period, category: name, ratio: change, spent, usual: Math.round(avg) },
           categoryId,
           change,
           amount: spent,
@@ -299,8 +310,13 @@ export function buildInsights({
           id: `category-drop:${key}`,
           kind: "category-drop",
           severity: "positive",
-          title: `${name} spending down ${formatPercent(Math.abs(change))}`,
-          message: `You spent ${money(Math.round(avg - spent))} less on ${name} ${periodLabel} than usual.`,
+          message: "categoryDrop",
+          values: {
+            ...period,
+            category: name,
+            ratio: Math.abs(change),
+            saved: Math.round(avg - spent),
+          },
           categoryId,
           change,
           amount: spent,
@@ -332,8 +348,14 @@ export function buildInsights({
         id: `large-transaction:${tx.id}`,
         kind: "large-transaction",
         severity: "info",
-        title: "Unusually large transaction",
-        message: `"${tx.description}" (${money(tx.amount)}) is ${multiple.toFixed(1)}× your typical ${name} purchase of ${money(Math.round(typical))}.`,
+        message: "largeTransaction",
+        values: {
+          category: name,
+          description: tx.description,
+          spent: tx.amount,
+          multiple,
+          usual: Math.round(typical),
+        },
         categoryId: tx.categoryId,
         amount: tx.amount,
         baseline: Math.round(typical),
@@ -350,8 +372,13 @@ export function buildInsights({
         id: "savings",
         kind: "savings",
         severity: "positive",
-        title: `Saving ${formatPercent(rate)} of income`,
-        message: `You've kept ${money(currentIncome - current.total)} of the ${money(currentIncome)} you earned ${periodLabel}. Keep it up!`,
+        message: "savingsHealthy",
+        values: {
+          inProgress,
+          ratio: rate,
+          saved: currentIncome - current.total,
+          income: currentIncome,
+        },
         change: rate,
       });
     } else if (rate < 0) {
@@ -359,8 +386,8 @@ export function buildInsights({
         id: "savings",
         kind: "savings",
         severity: "warning",
-        title: "Spending more than you earn",
-        message: `Expenses ${periodLabel} exceed income by ${money(current.total - currentIncome)}.`,
+        message: "savingsNegative",
+        values: { inProgress, over: current.total - currentIncome },
         change: rate,
       });
     }

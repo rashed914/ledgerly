@@ -23,7 +23,7 @@ export async function updateProfile(input: ProfileValues): Promise<ActionResult>
     .where(eq(userTable.id, user.id));
 
   refresh();
-  return { ok: true, message: "Profile updated" };
+  return { ok: true, message: "profileUpdated" };
 }
 
 export async function loadSampleData(): Promise<ActionResult> {
@@ -34,13 +34,13 @@ export async function loadSampleData(): Promise<ActionResult> {
     .where(eq(transaction.userId, user.id))
     .limit(1);
   if (existing) {
-    return failure("Sample data can only be loaded into an empty account. Reset your data first.");
+    return failure("sampleNeedsEmpty");
   }
 
   await createDefaultCategories(user.id);
   const count = await generateSampleData(user.id, toDateKey(new Date()));
   refresh();
-  return { ok: true, message: `Loaded ${count} sample transactions` };
+  return { ok: true, message: "sampleLoaded", values: { count } };
 }
 
 export async function resetData(): Promise<ActionResult> {
@@ -52,5 +52,5 @@ export async function resetData(): Promise<ActionResult> {
   ]);
   await createDefaultCategories(user.id);
   refresh();
-  return { ok: true, message: "All data cleared" };
+  return { ok: true, message: "dataCleared" };
 }

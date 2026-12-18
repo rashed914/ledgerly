@@ -70,24 +70,32 @@ export function monthOf(dateKey: string): string {
   return dateKey.slice(0, 7);
 }
 
-export function formatMonth(month: string, style: "long" | "short" = "long"): string {
+function intlTag(locale: string) {
+  return locale === "ar" ? "ar-u-nu-latn" : "en-US";
+}
+
+export function formatMonth(
+  month: string,
+  style: "long" | "short" = "long",
+  locale = "en",
+): string {
   const { year, month: m } = parseMonthKey(month);
-  return new Date(year, m - 1, 1).toLocaleDateString("en-US", {
+  return new Date(year, m - 1, 1).toLocaleDateString(intlTag(locale), {
     month: style,
     year: "numeric",
   });
 }
 
-export function formatMonthShort(month: string): string {
+export function formatMonthShort(month: string, locale = "en"): string {
   const { year, month: m } = parseMonthKey(month);
-  return new Date(year, m - 1, 1).toLocaleDateString("en-US", {
+  return new Date(year, m - 1, 1).toLocaleDateString(intlTag(locale), {
     month: "short",
   });
 }
 
-export function formatDate(dateKey: string): string {
+export function formatDate(dateKey: string, locale = "en"): string {
   const [y, m, d] = dateKey.split("-").map(Number);
-  return new Date(y, m - 1, d).toLocaleDateString("en-US", {
+  return new Date(y, m - 1, d).toLocaleDateString(intlTag(locale), {
     month: "short",
     day: "numeric",
     year: "numeric",

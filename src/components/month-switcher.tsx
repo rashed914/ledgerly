@@ -1,11 +1,12 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import Link from "next/link";
+import { getLocale, getTranslations } from "next-intl/server";
 
 import { Button } from "@/components/ui/button";
+import { Link } from "@/i18n/navigation";
 import { addMonths, formatMonth } from "@/lib/dates";
 
 /** Previous / next month navigation that preserves other query params. */
-export function MonthSwitcher({
+export async function MonthSwitcher({
   month,
   currentMonth,
   pathname,
@@ -24,32 +25,37 @@ export function MonthSwitcher({
     const qs = search.toString();
     return qs ? `${pathname}?${qs}` : pathname;
   };
+  const t = await getTranslations("common");
+  const tn = await getTranslations("nav");
+  const locale = await getLocale();
   const next = addMonths(month, 1);
   const isLatest = month >= currentMonth;
 
   return (
     <div className="flex items-center gap-1 rounded-lg border bg-card p-0.5 shadow-xs">
       <Button variant="ghost" size="icon-sm" asChild>
-        <Link href={href(addMonths(month, -1))} aria-label="Previous month" scroll={false}>
-          <ChevronLeft />
+        <Link href={href(addMonths(month, -1))} aria-label={t("previousMonth")} scroll={false}>
+          <ChevronLeft className="rtl:rotate-180" />
         </Link>
       </Button>
-      <span className="tabular min-w-32 text-center text-sm font-medium">{formatMonth(month)}</span>
+      <span className="tabular min-w-32 text-center text-sm font-medium">
+        {formatMonth(month, "long", locale)}
+      </span>
       {isLatest ? (
-        <Button variant="ghost" size="icon-sm" disabled aria-label="Next month">
-          <ChevronRight />
+        <Button variant="ghost" size="icon-sm" disabled aria-label={t("nextMonth")}>
+          <ChevronRight className="rtl:rotate-180" />
         </Button>
       ) : (
         <Button variant="ghost" size="icon-sm" asChild>
-          <Link href={href(next)} aria-label="Next month" scroll={false}>
-            <ChevronRight />
+          <Link href={href(next)} aria-label={t("nextMonth")} scroll={false}>
+            <ChevronRight className="rtl:rotate-180" />
           </Link>
         </Button>
       )}
       {month !== currentMonth ? (
         <Button variant="ghost" size="sm" asChild className="text-xs">
           <Link href={href(currentMonth)} scroll={false}>
-            Today
+            {tn("today")}
           </Link>
         </Button>
       ) : null}

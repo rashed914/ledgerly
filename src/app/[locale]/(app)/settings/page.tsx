@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
 import { SampleDataButton } from "@/components/features/sample-data-button";
@@ -10,12 +11,16 @@ import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { requireUser } from "@/server/session";
 
-export const metadata: Metadata = { title: "Settings" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("settings");
+  return { title: t("title") };
+}
 
-export default function SettingsPage() {
+export default async function SettingsPage() {
+  const t = await getTranslations("settings");
   return (
     <div className="mx-auto max-w-3xl space-y-6">
-      <PageHeader title="Settings" description="Manage your profile, preferences and data." />
+      <PageHeader title={t("title")} description={t("description")} />
       <Suspense fallback={<Skeleton className="h-80 rounded-xl" />}>
         <Settings />
       </Suspense>
@@ -25,12 +30,13 @@ export default function SettingsPage() {
 
 async function Settings() {
   const user = await requireUser();
+  const t = await getTranslations("settings");
   return (
     <>
       <Card>
         <CardHeader>
-          <CardTitle>Profile</CardTitle>
-          <CardDescription>Your name and display currency.</CardDescription>
+          <CardTitle>{t("profile")}</CardTitle>
+          <CardDescription>{t("profileDescription")}</CardDescription>
         </CardHeader>
         <CardContent>
           <ProfileForm name={user.name} email={user.email} currency={user.currency} />
@@ -39,26 +45,22 @@ async function Settings() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Data</CardTitle>
-          <CardDescription>Explore with sample data, or start over.</CardDescription>
+          <CardTitle>{t("data")}</CardTitle>
+          <CardDescription>{t("dataDescription")}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-5">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <p className="text-sm font-medium">Sample data</p>
-              <p className="text-sm text-muted-foreground">
-                Fill an empty account with six months of realistic transactions and budgets.
-              </p>
+              <p className="text-sm font-medium">{t("sampleTitle")}</p>
+              <p className="text-sm text-muted-foreground">{t("sampleBody")}</p>
             </div>
             <SampleDataButton />
           </div>
           <Separator />
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <p className="text-sm font-medium text-negative">Reset all data</p>
-              <p className="text-sm text-muted-foreground">
-                Delete all transactions, budgets and custom categories.
-              </p>
+              <p className="text-sm font-medium text-negative">{t("resetTitle")}</p>
+              <p className="text-sm text-muted-foreground">{t("resetBody")}</p>
             </div>
             <ResetDataButton />
           </div>

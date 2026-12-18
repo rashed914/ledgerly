@@ -188,12 +188,10 @@ export async function getDashboardData({
   userId,
   month,
   today,
-  currency,
 }: {
   userId: string;
   month: string;
   today: string;
-  currency: string;
 }) {
   const firstMonth = addMonths(month, -11);
   const [txs, categories, budgets] = await Promise.all([
@@ -307,7 +305,6 @@ export async function getDashboardData({
     transactions: txs,
     categories: categoryMap,
     budgets,
-    currency,
     lookbackMonths: HISTORY_MONTHS,
   });
 

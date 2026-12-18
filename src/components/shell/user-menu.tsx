@@ -1,8 +1,7 @@
 "use client";
 
 import { ChevronsUpDown, LogOut, Settings } from "lucide-react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useTransition } from "react";
 import { toast } from "sonner";
 
@@ -16,6 +15,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "@/components/ui/sidebar";
+import { Link, useRouter } from "@/i18n/navigation";
 import { signOut } from "@/lib/auth-client";
 
 function initials(name: string) {
@@ -28,6 +28,7 @@ function initials(name: string) {
 }
 
 export function UserMenu({ name, email }: { name: string; email: string }) {
+  const t = useTranslations("nav");
   const router = useRouter();
   const [pending, startTransition] = useTransition();
 
@@ -35,7 +36,7 @@ export function UserMenu({ name, email }: { name: string; email: string }) {
     startTransition(async () => {
       const { error } = await signOut();
       if (error) {
-        toast.error("Couldn't sign you out. Please try again.");
+        toast.error(t("signOutFailed"));
         return;
       }
       router.push("/sign-in");
@@ -53,11 +54,11 @@ export function UserMenu({ name, email }: { name: string; email: string }) {
                   {initials(name) || "?"}
                 </AvatarFallback>
               </Avatar>
-              <div className="grid flex-1 text-left text-sm leading-tight">
+              <div className="grid flex-1 text-start text-sm leading-tight">
                 <span className="truncate font-medium">{name}</span>
                 <span className="truncate text-xs text-muted-foreground">{email}</span>
               </div>
-              <ChevronsUpDown className="ml-auto size-4" />
+              <ChevronsUpDown className="ms-auto size-4" />
             </SidebarMenuButton>
           </DropdownMenuTrigger>
           <DropdownMenuContent
@@ -74,11 +75,11 @@ export function UserMenu({ name, email }: { name: string; email: string }) {
             <DropdownMenuSeparator />
             <DropdownMenuItem asChild>
               <Link href="/settings">
-                <Settings /> Settings
+                <Settings /> {t("settings")}
               </Link>
             </DropdownMenuItem>
             <DropdownMenuItem onSelect={handleSignOut} disabled={pending}>
-              <LogOut /> {pending ? "Signing out…" : "Sign out"}
+              <LogOut /> {pending ? t("signingOut") : t("signOut")}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

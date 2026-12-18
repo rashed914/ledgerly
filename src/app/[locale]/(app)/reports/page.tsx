@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getLocale, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
 import { CategoryIcon } from "@/components/category-icon";
@@ -16,12 +17,16 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { localizeCategoryName } from "@/i18n/category-names";
 import { formatMonth, toDateKey, toMonthKey } from "@/lib/dates";
 import { formatMoney, formatPercent } from "@/lib/money";
 import { getDashboardData, getYearReport } from "@/server/queries";
 import { requireUser } from "@/server/session";
 
-export const metadata: Metadata = { title: "Reports" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("reports");
+  return { title: t("title") };
+}
 
 export default function ReportsPage() {
   return (
@@ -41,35 +46,40 @@ export default function ReportsPage() {
 
 async function Reports() {
   const user = await requireUser();
+  const t = await getTranslations("reports");
+  const tc = await getTranslations("common");
+  const locale = await getLocale();
   const now = new Date();
   const month = toMonthKey(now);
   const [report, dashboard] = await Promise.all([
     getYearReport({ userId: user.id, endMonth: month }),
-    getDashboardData({ userId: user.id, month, today: toDateKey(now), currency: user.currency }),
+    getDashboardData({ userId: user.id, month, today: toDateKey(now) }),
   ]);
-  const money = (v: number, signed = false) => formatMoney(v, user.currency, { signed });
+  const money = (v: number, signed = false) => formatMoney(v, user.currency, { signed, locale });
+  const percent = (ratio: number) => formatPercent(ratio, 0, locale);
+  const series = report.series.map((s) => ({ ...s, name: localizeCategoryName(s.name, locale) }));
   const totalSavingsRate =
     report.totals.income > 0 ? report.totals.net / report.totals.income : null;
 
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Reports"
-        description={`${formatMonth(report.startMonth)} – ${formatMonth(report.endMonth)}`}
+        title={t("title")}
+        description={`${formatMonth(report.startMonth, "long", locale)} – ${formatMonth(report.endMonth, "long", locale)}`}
       />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {[
-          { label: "Total income", value: money(report.totals.income) },
-          { label: "Total expenses", value: money(report.totals.expenses) },
+          { label: t("totalIncome"), value: money(report.totals.income) },
+          { label: t("totalExpenses"), value: money(report.totals.expenses) },
           {
-            label: "Net saved",
+            label: t("netSaved"),
             value: money(report.totals.net, true),
             negative: report.totals.net < 0,
           },
           {
-            label: "Savings rate",
-            value: totalSavingsRate === null ? "—" : formatPercent(totalSavingsRate),
+            label: t("savingsRate"),
+            value: totalSavingsRate === null ? "—" : percent(totalSavingsRate),
           },
         ].map((s) => (
           <Card key={s.label} className="gap-0">
@@ -87,22 +97,16 @@ async function Reports() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Spending by category over time</CardTitle>
-          <CardDescription>
-            Monthly expenses for your top categories; the rest are grouped as “Other”.
-          </CardDescription>
+          <CardTitle>{t("trendTitle")}</CardTitle>
+          <CardDescription>{t("trendDescription")}</CardDescription>
         </CardHeader>
         <CardContent>
           {report.series.length === 0 ? (
             <p className="rounded-lg border border-dashed py-16 text-center text-sm text-muted-foreground">
-              No expenses recorded in the last 12 months.
+              {t("trendEmpty")}
             </p>
           ) : (
-            <CategoryTrendChart
-              data={report.stacked}
-              series={report.series}
-              currency={user.currency}
-            />
+            <CategoryTrendChart data={report.stacked} series={series} currency={user.currency} />
           )}
         </CardContent>
       </Card>
@@ -110,51 +114,51 @@ async function Reports() {
       <div className="grid gap-4 xl:grid-cols-5">
         <Card className="xl:col-span-3">
           <CardHeader>
-            <CardTitle>Monthly summary</CardTitle>
-            <CardDescription>Income, expenses and savings month by month.</CardDescription>
+            <CardTitle>{t("summaryTitle")}</CardTitle>
+            <CardDescription>{t("summaryDescription")}</CardDescription>
           </CardHeader>
           <CardContent className="px-0">
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead className="pl-4">Month</TableHead>
-                  <TableHead className="text-right">Income</TableHead>
-                  <TableHead className="text-right">Expenses</TableHead>
-                  <TableHead className="text-right">Net</TableHead>
-                  <TableHead className="pr-4 text-right">Saved</TableHead>
+                  <TableHead className="ps-4">{t("month")}</TableHead>
+                  <TableHead className="text-end">{tc("income")}</TableHead>
+                  <TableHead className="text-end">{tc("expenses")}</TableHead>
+                  <TableHead className="text-end">{t("net")}</TableHead>
+                  <TableHead className="pe-4 text-end">{t("saved")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {[...report.summary].reverse().map((m) => (
                   <TableRow key={m.month}>
-                    <TableCell className="pl-4 font-medium">{formatMonth(m.month)}</TableCell>
-                    <TableCell className="tabular text-right">{money(m.income)}</TableCell>
-                    <TableCell className="tabular text-right">{money(m.expenses)}</TableCell>
+                    <TableCell className="ps-4 font-medium">
+                      {formatMonth(m.month, "long", locale)}
+                    </TableCell>
+                    <TableCell className="tabular text-end">{money(m.income)}</TableCell>
+                    <TableCell className="tabular text-end">{money(m.expenses)}</TableCell>
                     <TableCell
-                      className={`tabular text-right ${m.net < 0 ? "text-negative" : "text-positive"}`}
+                      className={`tabular text-end ${m.net < 0 ? "text-negative" : "text-positive"}`}
                     >
                       {money(m.net, true)}
                     </TableCell>
-                    <TableCell className="tabular pr-4 text-right text-muted-foreground">
-                      {m.savingsRate === null ? "—" : formatPercent(m.savingsRate)}
+                    <TableCell className="tabular pe-4 text-end text-muted-foreground">
+                      {m.savingsRate === null ? "—" : percent(m.savingsRate)}
                     </TableCell>
                   </TableRow>
                 ))}
               </TableBody>
               <TableFooter>
                 <TableRow>
-                  <TableCell className="pl-4">Total</TableCell>
-                  <TableCell className="tabular text-right">
-                    {money(report.totals.income)}
-                  </TableCell>
-                  <TableCell className="tabular text-right">
+                  <TableCell className="ps-4">{t("total")}</TableCell>
+                  <TableCell className="tabular text-end">{money(report.totals.income)}</TableCell>
+                  <TableCell className="tabular text-end">
                     {money(report.totals.expenses)}
                   </TableCell>
-                  <TableCell className="tabular text-right">
+                  <TableCell className="tabular text-end">
                     {money(report.totals.net, true)}
                   </TableCell>
-                  <TableCell className="tabular pr-4 text-right">
-                    {totalSavingsRate === null ? "—" : formatPercent(totalSavingsRate)}
+                  <TableCell className="tabular pe-4 text-end">
+                    {totalSavingsRate === null ? "—" : percent(totalSavingsRate)}
                   </TableCell>
                 </TableRow>
               </TableFooter>
@@ -165,19 +169,21 @@ async function Reports() {
         <div className="space-y-4 xl:col-span-2">
           <Card>
             <CardHeader>
-              <CardTitle>Top categories</CardTitle>
-              <CardDescription>12-month totals and monthly averages.</CardDescription>
+              <CardTitle>{t("topTitle")}</CardTitle>
+              <CardDescription>{t("topDescription")}</CardDescription>
             </CardHeader>
             <CardContent>
               <ul className="space-y-3">
                 {report.categories.slice(0, 8).map((c) => (
                   <li key={c.key} className="flex items-center gap-3">
                     <CategoryIcon icon={c.icon} color={c.color} size="sm" />
-                    <span className="min-w-0 flex-1 truncate text-sm font-medium">{c.name}</span>
-                    <span className="tabular text-right text-sm">
+                    <span className="min-w-0 flex-1 truncate text-sm font-medium">
+                      {localizeCategoryName(c.name, locale)}
+                    </span>
+                    <span className="tabular text-end text-sm">
                       {money(c.total)}
                       <span className="block text-xs text-muted-foreground">
-                        {formatMoney(c.average, user.currency)}/mo
+                        {t("perMonth", { amount: money(c.average) })}
                       </span>
                     </span>
                   </li>
@@ -188,14 +194,14 @@ async function Reports() {
 
           <Card id="insights" className="scroll-mt-20">
             <CardHeader>
-              <CardTitle>All alerts this month</CardTitle>
-              <CardDescription>Everything our anomaly detection noticed.</CardDescription>
+              <CardTitle>{t("alertsTitle")}</CardTitle>
+              <CardDescription>{t("alertsDescription")}</CardDescription>
             </CardHeader>
             <CardContent>
               {dashboard.insights.length === 0 ? (
-                <p className="text-sm text-muted-foreground">Nothing unusual this month.</p>
+                <p className="text-sm text-muted-foreground">{t("alertsEmpty")}</p>
               ) : (
-                <InsightList insights={dashboard.insights} />
+                <InsightList insights={dashboard.insights} currency={user.currency} />
               )}
             </CardContent>
           </Card>

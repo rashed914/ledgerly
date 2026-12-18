@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
 
 import { CategoryIcon } from "@/components/category-icon";
 import {
@@ -9,6 +9,8 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { localizeCategoryName } from "@/i18n/category-names";
+import { Link } from "@/i18n/navigation";
 import { formatDate } from "@/lib/dates";
 import { formatMoney } from "@/lib/money";
 import type { DashboardData } from "@/server/queries";
@@ -20,38 +22,43 @@ export function RecentTransactions({
   items: DashboardData["recent"];
   currency: string;
 }) {
+  const t = useTranslations("cards");
+  const tc = useTranslations("common");
+  const locale = useLocale();
   return (
     <Card className="h-full">
       <CardHeader>
-        <CardTitle>Recent activity</CardTitle>
-        <CardDescription>Latest transactions this month.</CardDescription>
+        <CardTitle>{t("recentTitle")}</CardTitle>
+        <CardDescription>{t("recentDescription")}</CardDescription>
         <CardAction>
           <Link href="/transactions" className="text-sm font-medium text-primary hover:underline">
-            View all
+            {tc("viewAll")}
           </Link>
         </CardAction>
       </CardHeader>
       <CardContent>
         {items.length === 0 ? (
           <p className="rounded-lg border border-dashed py-10 text-center text-sm text-muted-foreground">
-            No transactions this month yet.
+            {t("recentEmpty")}
           </p>
         ) : (
           <ul className="-my-2 divide-y">
-            {items.map((t) => (
-              <li key={t.id} className="flex items-center gap-3 py-2.5">
-                <CategoryIcon icon={t.category?.icon} color={t.category?.color} />
+            {items.map((tx) => (
+              <li key={tx.id} className="flex items-center gap-3 py-2.5">
+                <CategoryIcon icon={tx.category?.icon} color={tx.category?.color} />
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-medium">{t.description}</p>
+                  <p className="truncate text-sm font-medium">{tx.description}</p>
                   <p className="truncate text-xs text-muted-foreground">
-                    {t.category?.name ?? "Uncategorized"} · {formatDate(t.date)}
+                    {localizeCategoryName(tx.category?.name ?? "Uncategorized", locale)} ·{" "}
+                    {formatDate(tx.date, locale)}
                   </p>
                 </div>
                 <span
-                  className={`tabular text-sm font-medium ${t.type === "income" ? "text-positive" : ""}`}
+                  className={`tabular text-sm font-medium ${tx.type === "income" ? "text-positive" : ""}`}
                 >
-                  {formatMoney(t.type === "income" ? t.amount : -t.amount, currency, {
+                  {formatMoney(tx.type === "income" ? tx.amount : -tx.amount, currency, {
                     signed: true,
+                    locale,
                   })}
                 </span>
               </li>

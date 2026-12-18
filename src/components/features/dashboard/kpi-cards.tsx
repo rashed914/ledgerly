@@ -8,22 +8,29 @@ import {
   Wallet,
 } from "lucide-react";
 import { cn } from "cn";
+import { getLocale, getTranslations } from "next-intl/server";
 
 import { Card, CardContent } from "@/components/ui/card";
 import { formatMoney, formatPercent } from "@/lib/money";
 import type { DashboardData } from "@/server/queries";
 
+type KpiT = Awaited<ReturnType<typeof getTranslations<"dashboard.kpi">>>;
+
 function Delta({
   current,
   previous,
   goodWhenUp,
+  t,
+  locale,
 }: {
   current: number;
   previous: number;
   goodWhenUp: boolean;
+  t: KpiT;
+  locale: string;
 }) {
   if (previous === 0) {
-    return <span className="text-xs text-muted-foreground">No data last month</span>;
+    return <span className="text-xs text-muted-foreground">{t("noLastMonth")}</span>;
   }
   const change = (current - previous) / Math.abs(previous);
   const flat = Math.abs(change) < 0.005;
@@ -41,42 +48,53 @@ function Delta({
         )}
       >
         <Icon className="size-3" aria-hidden="true" />
-        {formatPercent(Math.abs(change))}
+        {formatPercent(Math.abs(change), 0, locale)}
       </span>
-      <span>vs. last month</span>
+      <span>{t("vsLastMonth")}</span>
     </span>
   );
 }
 
-export function KpiCards({ kpis, currency }: { kpis: DashboardData["kpis"]; currency: string }) {
+export async function KpiCards({
+  kpis,
+  currency,
+}: {
+  kpis: DashboardData["kpis"];
+  currency: string;
+}) {
+  const t = await getTranslations("dashboard.kpi");
+  const locale = await getLocale();
+  const d = { t, locale };
   const items = [
     {
-      label: "Income",
-      value: formatMoney(kpis.income, currency),
+      label: t("income"),
+      value: formatMoney(kpis.income, currency, { locale }),
       icon: TrendingUp,
-      delta: <Delta current={kpis.income} previous={kpis.previousIncome} goodWhenUp />,
+      delta: <Delta current={kpis.income} previous={kpis.previousIncome} goodWhenUp {...d} />,
     },
     {
-      label: "Expenses",
-      value: formatMoney(kpis.expenses, currency),
+      label: t("expenses"),
+      value: formatMoney(kpis.expenses, currency, { locale }),
       icon: TrendingDown,
-      delta: <Delta current={kpis.expenses} previous={kpis.previousExpenses} goodWhenUp={false} />,
+      delta: (
+        <Delta current={kpis.expenses} previous={kpis.previousExpenses} goodWhenUp={false} {...d} />
+      ),
     },
     {
-      label: "Net cash flow",
-      value: formatMoney(kpis.net, currency, { signed: true }),
+      label: t("net"),
+      value: formatMoney(kpis.net, currency, { signed: true, locale }),
       icon: Wallet,
       valueClass: kpis.net < 0 ? "text-negative" : undefined,
-      delta: <Delta current={kpis.net} previous={kpis.previousNet} goodWhenUp />,
+      delta: <Delta current={kpis.net} previous={kpis.previousNet} goodWhenUp {...d} />,
     },
     {
-      label: "Savings rate",
-      value: kpis.savingsRate === null ? "—" : formatPercent(kpis.savingsRate),
+      label: t("savingsRate"),
+      value: kpis.savingsRate === null ? "—" : formatPercent(kpis.savingsRate, 0, locale),
       icon: PiggyBank,
       valueClass: kpis.savingsRate !== null && kpis.savingsRate < 0 ? "text-negative" : undefined,
       delta: (
         <span className="text-xs text-muted-foreground">
-          {kpis.savingsRate === null ? "No income recorded yet" : "Share of income kept"}
+          {kpis.savingsRate === null ? t("noIncome") : t("shareKept")}
         </span>
       ),
     },
