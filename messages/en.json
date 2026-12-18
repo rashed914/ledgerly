@@ -541,5 +541,19 @@
       "tooMany": "This file has more than 2,000 rows. Split it into smaller files.",
       "unreadable": "This file couldn't be read. Check that it isn't damaged or password-protected."
     }
+  },
+  "install": {
+    "button": "Install app",
+    "install": "Install",
+    "notNow": "Not now",
+    "bannerTitle": "Install Ledgerly",
+    "bannerText": "Add it to your home screen for quick, full-screen access.",
+    "iosTitle": "Install Ledgerly on your iPhone",
+    "iosDescription": "It takes three taps, and Ledgerly will open like any other app.",
+    "iosStep1": "In Safari, tap <share>Share</share>. If you don't see it, tap <more></more> first.",
+    "iosStep2": "Scroll down and tap <add>Add to Home Screen</add>.",
+    "iosStep3": "Tap <b>Add</b>. Ledgerly is now on your home screen.",
+    "iosOtherApp": "Opened this link inside another app, such as WhatsApp or Instagram? Open it in Safari first.",
+    "gotIt": "Got it"
   }
 }

@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 
+import { InstallAppButton, InstallBanner } from "@/components/install-app";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { Logo } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -139,6 +140,7 @@ export default async function LandingPage() {
             <Logo />
           </Link>
           <nav className="flex items-center gap-1 sm:gap-2">
+            <InstallAppButton className="max-md:hidden" />
             <LanguageSwitcher />
             <ThemeToggle />
             <Button variant="ghost" asChild className="max-sm:hidden">
@@ -150,6 +152,7 @@ export default async function LandingPage() {
           </nav>
         </div>
       </header>
+      <InstallBanner />
 
       <main className="flex-1">
         <section className="mx-auto max-w-6xl px-6 pt-20 pb-16 text-center sm:pt-28">
