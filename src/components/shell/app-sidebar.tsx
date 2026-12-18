@@ -18,7 +18,7 @@ import { requireUser } from "@/server/session";
 
 async function SidebarUser() {
   const user = await requireUser();
-  return <UserMenu name={user.name} email={user.email} />;
+  return <UserMenu name={user.displayName} email={user.email} />;
 }
 
 export async function AppSidebar() {

@@ -473,7 +473,10 @@
     "confirmWord": "RESET",
     "typeToConfirm": "Type <word></word> to confirm",
     "resetting": "Resetting…",
-    "resetConfirm": "Reset data"
+    "resetConfirm": "Reset data",
+    "nameAr": "Name in Arabic",
+    "optional": "(optional)",
+    "nameArHint": "Shown when the app is in Arabic. Leave empty to use the automatic spelling shown above."
   },
   "notFound": {
     "title": "Page not found",

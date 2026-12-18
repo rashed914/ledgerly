@@ -22,6 +22,8 @@ export const user = sqliteTable("user", {
   emailVerified: integer("email_verified", { mode: "boolean" }).notNull().default(false),
   image: text("image"),
   currency: text("currency").notNull().default("USD"),
+  // Optional Arabic spelling of `name`, shown when the app is in Arabic.
+  nameAr: text("name_ar"),
   ...timestamps,
 });
 

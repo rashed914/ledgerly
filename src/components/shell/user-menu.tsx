@@ -19,6 +19,8 @@ import { Link, useRouter } from "@/i18n/navigation";
 import { signOut } from "@/lib/auth-client";
 
 function initials(name: string) {
+  // Arabic letters change shape when joined, so Arabic names show one initial.
+  if (/[\u0600-\u06FF]/.test(name)) return name.trim().charAt(0);
   return name
     .split(/\s+/)
     .filter(Boolean)

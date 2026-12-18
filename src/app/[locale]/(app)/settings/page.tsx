@@ -39,7 +39,12 @@ async function Settings() {
           <CardDescription>{t("profileDescription")}</CardDescription>
         </CardHeader>
         <CardContent>
-          <ProfileForm name={user.name} email={user.email} currency={user.currency} />
+          <ProfileForm
+            name={user.name}
+            nameAr={user.nameAr}
+            email={user.email}
+            currency={user.currency}
+          />
         </CardContent>
       </Card>
 

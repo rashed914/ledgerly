@@ -35,6 +35,11 @@ export const auth = betterAuth({
         defaultValue: "USD",
         input: false,
       },
+      nameAr: {
+        type: "string",
+        required: false,
+        input: false,
+      },
     },
   },
   databaseHooks: {

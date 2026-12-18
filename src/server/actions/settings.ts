@@ -19,7 +19,11 @@ export async function updateProfile(input: ProfileValues): Promise<ActionResult>
 
   await db
     .update(userTable)
-    .set({ name: parsed.data.name, currency: parsed.data.currency })
+    .set({
+      name: parsed.data.name,
+      nameAr: parsed.data.nameAr || null,
+      currency: parsed.data.currency,
+    })
     .where(eq(userTable.id, user.id));
 
   refresh();

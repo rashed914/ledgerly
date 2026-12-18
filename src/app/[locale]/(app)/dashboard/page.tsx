@@ -70,7 +70,7 @@ async function Dashboard({
     return (
       <div className="space-y-6">
         <PageHeader title={t("title")} description={formatMonth(month, "long", locale)} />
-        <Welcome name={user.name} categories={categoryOptions} currency={user.currency} />
+        <Welcome name={user.displayName} categories={categoryOptions} currency={user.currency} />
       </div>
     );
   }
@@ -81,7 +81,10 @@ async function Dashboard({
   return (
     <div className="space-y-6">
       <PageHeader
-        title={t("greeting", { part: partOfDay(now.getHours()), name: user.name.split(" ")[0] })}
+        title={t("greeting", {
+          part: partOfDay(now.getHours()),
+          name: user.displayName.split(" ")[0],
+        })}
         description={
           month === currentMonth
             ? t("thisMonth")

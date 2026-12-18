@@ -40,6 +40,7 @@ export type BudgetValues = z.output<typeof budgetSchema>;
 
 export const profileSchema = z.object({
   name: z.string().trim().min(1, "nameRequired").max(60, "nameTooLong"),
+  nameAr: z.string().trim().max(60, "nameTooLong"),
   currency: z.enum(CURRENCY_CODES),
 });
 export type ProfileValues = z.output<typeof profileSchema>;

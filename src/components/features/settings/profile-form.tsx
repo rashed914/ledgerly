@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useTransition } from "react";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -19,16 +19,19 @@ import {
 } from "@/components/ui/select";
 import { useFieldError } from "@/i18n/use-field-error";
 import { useToastMessage } from "@/i18n/use-toast-message";
+import { toArabicName } from "@/lib/arabic-name";
 import { CURRENCIES } from "@/lib/constants";
 import { profileSchema, type ProfileValues } from "@/lib/validations";
 import { updateProfile } from "@/server/actions/settings";
 
 export function ProfileForm({
   name,
+  nameAr,
   email,
   currency,
 }: {
   name: string;
+  nameAr: string | null;
   email: string;
   currency: string;
 }) {
@@ -41,8 +44,10 @@ export function ProfileForm({
   const [pending, startTransition] = useTransition();
   const form = useForm<ProfileValues>({
     resolver: zodResolver(profileSchema),
-    defaultValues: { name, currency },
+    defaultValues: { name, nameAr: nameAr ?? "", currency },
   });
+
+  const typedName = useWatch({ control: form.control, name: "name" });
 
   const onSubmit = (values: ProfileValues) =>
     startTransition(async () => {
@@ -60,6 +65,20 @@ export function ProfileForm({
           <FieldLabel htmlFor="name">{t("name")}</FieldLabel>
           <Input id="name" autoComplete="name" {...form.register("name")} />
           <FieldError errors={[fieldError(form.formState.errors.name)]} />
+        </Field>
+        <Field data-invalid={!!form.formState.errors.nameAr}>
+          <FieldLabel htmlFor="nameAr">
+            {t("nameAr")} <span className="font-normal text-muted-foreground">{t("optional")}</span>
+          </FieldLabel>
+          <Input
+            id="nameAr"
+            dir="rtl"
+            lang="ar"
+            placeholder={toArabicName(typedName ?? "")}
+            {...form.register("nameAr")}
+          />
+          <FieldDescription>{t("nameArHint")}</FieldDescription>
+          <FieldError errors={[fieldError(form.formState.errors.nameAr)]} />
         </Field>
         <Field>
           <FieldLabel htmlFor="email">{t("email")}</FieldLabel>
