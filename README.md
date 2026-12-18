@@ -179,7 +179,8 @@ Ledgerly runs on [Vercel](https://vercel.com) with a [Turso](https://turso.tech)
    node --env-file=.env.production.local node_modules/drizzle-kit/bin.cjs migrate
    ```
 
-5. Deploy with `vercel --prod`, or push to `main` once the Git repository is connected.
+5. Deploy with `vercel --prod`, or connect the Git repository so every push to `main` goes live automatically (this
+   is how the live demo is deployed).
 
 Any other Node.js host works too: set the variables from the table above and run `npm run build && npm start`.
 
