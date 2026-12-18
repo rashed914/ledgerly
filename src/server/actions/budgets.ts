@@ -5,7 +5,7 @@ import { refresh } from "next/cache";
 
 import { db } from "@/db";
 import { budget, category } from "@/db/schema";
-import { toCents } from "@/lib/money";
+import { toMinorUnits } from "@/lib/money";
 import { budgetSchema, type BudgetInput } from "@/lib/validations";
 import { failure, validationError, type ActionResult } from "@/server/action-result";
 import { requireUser } from "@/server/session";
@@ -23,13 +23,13 @@ export async function saveBudget(input: BudgetInput): Promise<ActionResult> {
   if (!owned) return failure("Category not found.");
   if (owned.type !== "expense") return failure("Budgets can only be set on expense categories.");
 
-  const cents = toCents(amount);
+  const minor = toMinorUnits(amount);
   await db
     .insert(budget)
-    .values({ userId: user.id, categoryId, amount: cents })
+    .values({ userId: user.id, categoryId, amount: minor })
     .onConflictDoUpdate({
       target: [budget.userId, budget.categoryId],
-      set: { amount: cents, updatedAt: new Date() },
+      set: { amount: minor, updatedAt: new Date() },
     });
 
   refresh();

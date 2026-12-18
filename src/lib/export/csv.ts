@@ -1,3 +1,5 @@
+import { currencyFractionDigits, MINOR_UNITS_PER_UNIT } from "@/lib/money";
+
 /** Quotes a CSV field when it contains separators, quotes or newlines. */
 export function csvField(value: string | number | null | undefined): string {
   if (value === null || value === undefined) return "";
@@ -19,11 +21,12 @@ export type ExportRow = {
   type: "income" | "expense";
   description: string;
   category: string | null;
-  amount: number; // cents
+  amount: number; // minor units (see lib/money)
   notes: string | null;
 };
 
-export function transactionsToCsv(rows: ExportRow[]): string {
+export function transactionsToCsv(rows: ExportRow[], currency = "USD"): string {
+  const digits = currencyFractionDigits(currency);
   const header = ["Date", "Type", "Description", "Category", "Amount", "Notes"];
   const lines = rows.map((r) =>
     [
@@ -31,7 +34,9 @@ export function transactionsToCsv(rows: ExportRow[]): string {
       csvField(r.type),
       csvText(r.description),
       csvText(r.category ?? "Uncategorized"),
-      csvField((((r.type === "income" ? 1 : -1) * r.amount) / 100).toFixed(2)),
+      csvField(
+        (((r.type === "income" ? 1 : -1) * r.amount) / MINOR_UNITS_PER_UNIT).toFixed(digits),
+      ),
       csvText(r.notes),
     ].join(","),
   );

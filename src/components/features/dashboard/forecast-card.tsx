@@ -25,7 +25,7 @@ export function ForecastCard({ data, currency }: { data: DashboardData; currency
     },
     {
       label: inProgress ? "Projected total" : "Month total",
-      value: formatMoney(forecast.projected, currency),
+      value: formatMoney(forecast.projected, currency, { whole: true }),
       hint: inProgress
         ? `Likely ${formatMoney(forecast.low, currency, { compact: true })}–${formatMoney(forecast.high, currency, { compact: true })}`
         : vsTypical === null
@@ -35,7 +35,10 @@ export function ForecastCard({ data, currency }: { data: DashboardData; currency
     },
     {
       label: `Forecast · ${formatMonth(forecast.nextMonthKey, "short")}`,
-      value: forecast.nextMonth === null ? "—" : formatMoney(forecast.nextMonth, currency),
+      value:
+        forecast.nextMonth === null
+          ? "—"
+          : formatMoney(forecast.nextMonth, currency, { whole: true }),
       hint: "Based on your trend",
     },
   ];
@@ -58,11 +61,13 @@ export function ForecastCard({ data, currency }: { data: DashboardData; currency
       <CardContent className="space-y-5">
         <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           {stats.map((s) => (
-            <div key={s.label} className="min-w-0 space-y-0.5">
+            <div key={s.label} className="@container min-w-0 space-y-0.5">
               <dt className="truncate text-xs text-muted-foreground">{s.label}</dt>
               <dd
+                title={s.value}
                 className={cn(
-                  "tabular truncate text-lg font-semibold",
+                  // Scales down in narrow columns so long amounts stay readable.
+                  "tabular truncate text-[length:clamp(0.875rem,12.5cqi,1.125rem)] font-semibold",
                   s.emphasis && "text-negative",
                 )}
               >

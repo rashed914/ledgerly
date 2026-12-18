@@ -15,11 +15,14 @@ export async function GET(request: NextRequest) {
   const rows = await getAllTransactionsForExport(session.user.id, query);
 
   const filename = `ledgerly-transactions-${month === "all" ? toDateKey(new Date()) : month}.csv`;
-  return new NextResponse(transactionsToCsv(rows), {
-    headers: {
-      "Content-Type": "text/csv; charset=utf-8",
-      "Content-Disposition": `attachment; filename="${filename}"`,
-      "Cache-Control": "no-store",
+  return new NextResponse(
+    transactionsToCsv(rows, (session.user as { currency?: string | null }).currency ?? "USD"),
+    {
+      headers: {
+        "Content-Type": "text/csv; charset=utf-8",
+        "Content-Disposition": `attachment; filename="${filename}"`,
+        "Cache-Control": "no-store",
+      },
     },
-  });
+  );
 }

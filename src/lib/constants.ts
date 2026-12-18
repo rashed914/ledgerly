@@ -89,6 +89,7 @@ export const CURRENCIES = [
   { code: "BDT", label: "Bangladeshi Taka" },
   { code: "AED", label: "UAE Dirham" },
   { code: "SAR", label: "Saudi Riyal" },
+  { code: "BHD", label: "Bahraini Dinar" },
   { code: "SGD", label: "Singapore Dollar" },
   { code: "BRL", label: "Brazilian Real" },
   { code: "MXN", label: "Mexican Peso" },

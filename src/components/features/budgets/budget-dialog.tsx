@@ -18,7 +18,7 @@ import {
 } from "@/components/ui/dialog";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { formatMoney, fromCents } from "@/lib/money";
+import { formatMoney, currencyStep, fromMinorUnits } from "@/lib/money";
 import { budgetSchema, type BudgetInput, type BudgetValues } from "@/lib/validations";
 import { deleteBudget, saveBudget } from "@/server/actions/budgets";
 
@@ -41,7 +41,7 @@ export function BudgetDialog({
     resolver: zodResolver(budgetSchema),
     defaultValues: {
       categoryId,
-      amount: current !== null ? fromCents(current) : ("" as unknown as number),
+      amount: current !== null ? fromMinorUnits(current) : ("" as unknown as number),
     },
   });
 
@@ -73,7 +73,7 @@ export function BudgetDialog({
         if (next)
           form.reset({
             categoryId,
-            amount: current !== null ? fromCents(current) : ("" as unknown as number),
+            amount: current !== null ? fromMinorUnits(current) : ("" as unknown as number),
           });
       }}
     >
@@ -104,7 +104,7 @@ export function BudgetDialog({
               id="budget-amount"
               type="number"
               inputMode="decimal"
-              step="0.01"
+              step={currencyStep(currency)}
               min="0"
               autoFocus
               className="tabular"
@@ -117,7 +117,9 @@ export function BudgetDialog({
                 <button
                   type="button"
                   className="font-medium text-primary hover:underline"
-                  onClick={() => form.setValue("amount", Math.ceil(fromCents(average) / 10) * 10)}
+                  onClick={() =>
+                    form.setValue("amount", Math.ceil(fromMinorUnits(average) / 10) * 10)
+                  }
                 >
                   Use it
                 </button>

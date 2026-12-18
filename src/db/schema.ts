@@ -104,7 +104,7 @@ export const category = sqliteTable(
 );
 
 /**
- * Amounts are stored as positive integers in minor units (cents) to avoid
+ * Amounts are stored as positive integers in thousandths of the currency unit (see lib/money) to avoid
  * floating point drift. The sign is carried by `type`.
  * Dates are calendar dates (`YYYY-MM-DD`), independent of time zones.
  */

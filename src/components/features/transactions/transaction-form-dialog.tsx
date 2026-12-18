@@ -29,7 +29,7 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { toDateKey } from "@/lib/dates";
-import { fromCents } from "@/lib/money";
+import { currencyFractionDigits, currencyStep, fromMinorUnits } from "@/lib/money";
 import type { CategoryOption } from "@/lib/types";
 import {
   transactionSchema,
@@ -111,7 +111,7 @@ function TransactionForm({
     defaultValues: transaction
       ? {
           type: transaction.type,
-          amount: fromCents(transaction.amount),
+          amount: fromMinorUnits(transaction.amount),
           date: transaction.date,
           categoryId: transaction.categoryId ?? "",
           description: transaction.description,
@@ -181,9 +181,9 @@ function TransactionForm({
               id="amount"
               type="number"
               inputMode="decimal"
-              step="0.01"
+              step={currencyStep(currency)}
               min="0"
-              placeholder="0.00"
+              placeholder={(0).toFixed(currencyFractionDigits(currency))}
               autoFocus={!transaction}
               className="tabular"
               aria-invalid={!!form.formState.errors.amount}

@@ -3,6 +3,7 @@ import { eq } from "drizzle-orm";
 import type { Database } from "@/db";
 import { budget, category, transaction, type NewTransaction } from "@/db/schema";
 import { addMonths, daysInMonth, monthOf } from "@/lib/dates";
+import { toMinorUnits } from "@/lib/money";
 
 /** Small deterministic PRNG so sample data is reproducible. */
 function mulberry32(seed: number) {
@@ -266,7 +267,8 @@ export async function generateSampleData(
           userId,
           categoryId,
           type: plan.type,
-          amount: Math.round(dollars * 100),
+          // Whole cents keep the sample amounts realistic for most currencies.
+          amount: toMinorUnits(dollars.toFixed(2)),
           date,
           description: Array.isArray(plan.description) ? pick(plan.description) : plan.description,
         });
@@ -281,7 +283,7 @@ export async function generateSampleData(
   const budgetRows = Object.entries(SAMPLE_BUDGETS)
     .map(([name, dollars]) => ({ categoryId: idFor.get(`expense:${name}`), dollars }))
     .filter((b): b is { categoryId: string; dollars: number } => Boolean(b.categoryId))
-    .map((b) => ({ userId, categoryId: b.categoryId, amount: b.dollars * 100 }));
+    .map((b) => ({ userId, categoryId: b.categoryId, amount: toMinorUnits(b.dollars) }));
   if (budgetRows.length > 0) {
     await db.insert(budget).values(budgetRows).onConflictDoNothing();
   }

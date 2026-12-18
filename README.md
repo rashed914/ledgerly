@@ -158,7 +158,8 @@ scripts/seed.ts           # Demo account seeding
 - Every query and mutation is scoped to the signed-in user; ownership is re-checked server-side on every write.
 - Sessions are stored in the database and verified on each request, so revoked sessions stop working immediately.
 - Passwords are hashed by Better Auth; inputs are validated with Zod on the server, not just the client.
-- Money is stored as integer minor units (cents) to avoid floating-point errors.
+- Money is stored as integers in thousandths of the currency unit, so amounts are exact for every currency,
+  including three-decimal ones such as the Bahraini dinar.
 - CSV export neutralises spreadsheet formula injection.
 - Security headers (`X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, HSTS) are set globally.
 

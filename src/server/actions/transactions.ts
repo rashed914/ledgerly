@@ -5,7 +5,7 @@ import { refresh } from "next/cache";
 
 import { db } from "@/db";
 import { category, transaction } from "@/db/schema";
-import { toCents } from "@/lib/money";
+import { toMinorUnits } from "@/lib/money";
 import { transactionSchema, type TransactionInput } from "@/lib/validations";
 import { failure, validationError, type ActionResult } from "@/server/action-result";
 import { requireUser } from "@/server/session";
@@ -32,7 +32,7 @@ export async function createTransaction(input: TransactionInput): Promise<Action
   await db.insert(transaction).values({
     userId: user.id,
     type: values.type,
-    amount: toCents(values.amount),
+    amount: toMinorUnits(values.amount),
     date: values.date,
     categoryId: values.categoryId,
     description: values.description,
@@ -59,7 +59,7 @@ export async function updateTransaction(
     .update(transaction)
     .set({
       type: values.type,
-      amount: toCents(values.amount),
+      amount: toMinorUnits(values.amount),
       date: values.date,
       categoryId: values.categoryId,
       description: values.description,
