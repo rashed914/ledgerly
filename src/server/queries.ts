@@ -1,9 +1,11 @@
 import "server-only";
 
-import { and, asc, count, desc, eq, gte, like, lte, or, type SQL } from "drizzle-orm";
+import { and, asc, count, desc, eq, gte, like, lte, or, sum, type SQL } from "drizzle-orm";
+import { cache } from "react";
 
 import { db } from "@/db";
-import { budget, category, transaction, type Category } from "@/db/schema";
+import { withRetry } from "@/db/resilience";
+import { budget, category, transaction } from "@/db/schema";
 import {
   buildCumulativeSeries,
   buildInsights,
@@ -28,22 +30,48 @@ import {
 /*                                 Categories                                 */
 /* -------------------------------------------------------------------------- */
 
-export async function getCategories(userId: string): Promise<Category[]> {
-  return db
-    .select()
-    .from(category)
-    .where(eq(category.userId, userId))
-    .orderBy(asc(category.type), asc(category.name));
-}
+/** Columns the app shows; timestamps and the owner id are never needed. */
+const categoryColumns = {
+  id: category.id,
+  name: category.name,
+  nameAr: category.nameAr,
+  type: category.type,
+  color: category.color,
+  icon: category.icon,
+};
+export type CategoryListItem = {
+  id: string;
+  name: string;
+  nameAr: string | null;
+  type: "income" | "expense";
+  color: string;
+  icon: string;
+};
+
+/**
+ * A user's categories. Wrapped in React `cache` so pages and the queries they
+ * call share one database read per request instead of repeating it.
+ */
+export const getCategories = cache(async (userId: string): Promise<CategoryListItem[]> => {
+  return withRetry(() =>
+    db
+      .select(categoryColumns)
+      .from(category)
+      .where(eq(category.userId, userId))
+      .orderBy(asc(category.type), asc(category.name)),
+  );
+});
 
 export async function getCategoriesWithUsage(userId: string) {
   const [categories, usage] = await Promise.all([
     getCategories(userId),
-    db
-      .select({ categoryId: transaction.categoryId, count: count() })
-      .from(transaction)
-      .where(eq(transaction.userId, userId))
-      .groupBy(transaction.categoryId),
+    withRetry(() =>
+      db
+        .select({ categoryId: transaction.categoryId, count: count() })
+        .from(transaction)
+        .where(eq(transaction.userId, userId))
+        .groupBy(transaction.categoryId),
+    ),
   ]);
   const counts = new Map(usage.map((u) => [u.categoryId, u.count]));
   return categories.map((c) => ({ ...c, transactionCount: counts.get(c.id) ?? 0 }));
@@ -84,44 +112,47 @@ export async function getTransactions(userId: string, filters: TransactionFilter
   const page = Math.max(1, filters.page ?? 1);
   const where = transactionWhere(userId, filters);
 
-  const [rows, [{ total }], totals] = await Promise.all([
-    db
-      .select({
-        id: transaction.id,
-        type: transaction.type,
-        amount: transaction.amount,
-        date: transaction.date,
-        description: transaction.description,
-        notes: transaction.notes,
-        categoryId: transaction.categoryId,
-        category: {
-          id: category.id,
-          name: category.name,
-          nameAr: category.nameAr,
-          color: category.color,
-          icon: category.icon,
-        },
-      })
-      .from(transaction)
-      .leftJoin(category, eq(transaction.categoryId, category.id))
-      .where(where)
-      .orderBy(desc(transaction.date), desc(transaction.createdAt))
-      .limit(pageSize)
-      .offset((page - 1) * pageSize),
-    db.select({ total: count() }).from(transaction).where(where),
-    db
-      .select({ type: transaction.type, amount: transaction.amount })
-      .from(transaction)
-      .where(where),
-  ]);
-
-  const summary = totals.reduce(
-    (acc, t) => {
-      acc[t.type] += t.amount;
-      return acc;
-    },
-    { income: 0, expense: 0 },
+  const [rows, totals] = await withRetry(() =>
+    Promise.all([
+      db
+        .select({
+          id: transaction.id,
+          type: transaction.type,
+          amount: transaction.amount,
+          date: transaction.date,
+          description: transaction.description,
+          notes: transaction.notes,
+          categoryId: transaction.categoryId,
+          category: {
+            id: category.id,
+            name: category.name,
+            nameAr: category.nameAr,
+            color: category.color,
+            icon: category.icon,
+          },
+        })
+        .from(transaction)
+        .leftJoin(category, eq(transaction.categoryId, category.id))
+        .where(where)
+        .orderBy(desc(transaction.date), desc(transaction.createdAt))
+        .limit(pageSize)
+        .offset((page - 1) * pageSize),
+      // One pass over the matching rows gives both the row count (for the
+      // pages) and the income/expense totals, summed by the database.
+      db
+        .select({ type: transaction.type, count: count(), amount: sum(transaction.amount) })
+        .from(transaction)
+        .where(where)
+        .groupBy(transaction.type),
+    ]),
   );
+
+  const summary = { income: 0, expense: 0 };
+  let total = 0;
+  for (const t of totals) {
+    summary[t.type] = Number(t.amount ?? 0);
+    total += t.count;
+  }
 
   return {
     rows: rows.map((r) => ({ ...r, category: r.category?.id ? r.category : null })),
@@ -134,46 +165,64 @@ export async function getTransactions(userId: string, filters: TransactionFilter
 }
 export type TransactionRow = Awaited<ReturnType<typeof getTransactions>>["rows"][number];
 
+/** An export is capped so one request can't hold an unbounded result in memory. */
+export const MAX_EXPORT_ROWS = 20_000;
+
 export async function getAllTransactionsForExport(userId: string, filters: TransactionFilters) {
-  return db
-    .select({
-      date: transaction.date,
-      type: transaction.type,
-      description: transaction.description,
-      category: category.name,
-      amount: transaction.amount,
-      notes: transaction.notes,
-    })
-    .from(transaction)
-    .leftJoin(category, eq(transaction.categoryId, category.id))
-    .where(transactionWhere(userId, filters))
-    .orderBy(desc(transaction.date), desc(transaction.createdAt));
+  return withRetry(() =>
+    db
+      .select({
+        date: transaction.date,
+        type: transaction.type,
+        description: transaction.description,
+        category: category.name,
+        amount: transaction.amount,
+        notes: transaction.notes,
+      })
+      .from(transaction)
+      .leftJoin(category, eq(transaction.categoryId, category.id))
+      .where(transactionWhere(userId, filters))
+      .orderBy(desc(transaction.date), desc(transaction.createdAt))
+      .limit(MAX_EXPORT_ROWS),
+  );
 }
 
-async function getTransactionsBetween(userId: string, start: string, end: string) {
-  return db
-    .select({
-      id: transaction.id,
-      type: transaction.type,
-      amount: transaction.amount,
-      date: transaction.date,
-      categoryId: transaction.categoryId,
-      description: transaction.description,
-    })
-    .from(transaction)
-    .where(
-      and(eq(transaction.userId, userId), gte(transaction.date, start), lte(transaction.date, end)),
-    ) satisfies Promise<AnalyticsTransaction[]>;
+async function getTransactionsBetween(
+  userId: string,
+  start: string,
+  end: string,
+): Promise<AnalyticsTransaction[]> {
+  return withRetry(() =>
+    db
+      .select({
+        id: transaction.id,
+        type: transaction.type,
+        amount: transaction.amount,
+        date: transaction.date,
+        categoryId: transaction.categoryId,
+        description: transaction.description,
+      })
+      .from(transaction)
+      .where(
+        and(
+          eq(transaction.userId, userId),
+          gte(transaction.date, start),
+          lte(transaction.date, end),
+        ),
+      ),
+  );
 }
 
 async function getBudgetRows(userId: string) {
-  return db
-    .select({ categoryId: budget.categoryId, amount: budget.amount, id: budget.id })
-    .from(budget)
-    .where(eq(budget.userId, userId));
+  return withRetry(() =>
+    db
+      .select({ categoryId: budget.categoryId, amount: budget.amount, id: budget.id })
+      .from(budget)
+      .where(eq(budget.userId, userId)),
+  );
 }
 
-function toCategoryMap(categories: Category[]) {
+function toCategoryMap(categories: CategoryListItem[]) {
   return new Map<string, CategoryRef>(
     categories.map((c) => [
       c.id,

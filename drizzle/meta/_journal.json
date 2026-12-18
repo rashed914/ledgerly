@@ -29,6 +29,13 @@
       "when": 1797565381896,
       "tag": "0003_category-arabic-name",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1797570681543,
+      "tag": "0004_scale-indexes",
+      "breakpoints": true
     }
   ]
 }

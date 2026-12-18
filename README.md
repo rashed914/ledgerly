@@ -94,13 +94,15 @@ Open [http://localhost:3000](http://localhost:3000). New accounts can also load 
 
 ## Environment variables
 
-| Variable                      | Required | Description                                                             |
-| ----------------------------- | -------- | ----------------------------------------------------------------------- |
-| `DATABASE_URL`                | yes      | `file:./data/ledgerly.db` locally, or `libsql://<db>.turso.io`          |
-| `DATABASE_AUTH_TOKEN`         | remote   | Turso / libSQL auth token                                               |
-| `BETTER_AUTH_SECRET`          | yes      | At least 32 random characters                                           |
-| `BETTER_AUTH_URL`             | yes      | Public URL of the app, e.g. `https://ledgerly.example.com`              |
-| `NEXT_PUBLIC_SHOW_DEMO_LOGIN` | no       | `"true"` shows an "Explore the demo account" button on the sign-in page |
+| Variable                      | Required   | Description                                                               |
+| ----------------------------- | ---------- | ------------------------------------------------------------------------- |
+| `DATABASE_URL`                | yes        | `file:./data/ledgerly.db` locally, or `libsql://<db>.turso.io`            |
+| `DATABASE_AUTH_TOKEN`         | remote     | Turso / libSQL auth token                                                 |
+| `BETTER_AUTH_SECRET`          | yes        | At least 32 random characters                                             |
+| `BETTER_AUTH_URL`             | yes        | Public URL of the app, e.g. `https://ledgerly.example.com`                |
+| `NEXT_PUBLIC_SHOW_DEMO_LOGIN` | no         | `"true"` shows an "Explore the demo account" button on the sign-in page   |
+| `CRON_SECRET`                 | production | Random string; only Vercel Cron can then run the daily clean-up           |
+| `NEXT_PUBLIC_SENTRY_DSN`      | no         | Turns on error tracking with Sentry's free plan (see `docs/FREE-TIER.md`) |
 
 Variables are validated at startup with Zod (`src/env.ts`), so misconfiguration fails fast with a clear message.
 
@@ -138,12 +140,12 @@ src/
 │   │   ├── (app)/        # Authenticated area: dashboard, transactions, budgets, reports, categories, settings
 │   │   ├── (auth)/       # Sign-in and sign-up
 │   │   └── page.tsx      # Public landing page
-│   └── api/              # Better Auth handler and CSV export
+│   └── api/              # Better Auth, CSV export, health check and daily clean-up
 ├── components/
 │   ├── features/         # Feature components (dashboard widgets, dialogs, tables, forms)
 │   ├── shell/            # Sidebar and user menu
 │   └── ui/               # shadcn/ui primitives
-├── db/                   # Drizzle schema and client
+├── db/                   # Drizzle schema, client, timeouts and retries
 ├── i18n/                 # Locale routing, translated category names, translation helpers
 ├── lib/
 │   ├── analytics/        # Forecasting and anomaly detection (pure + tested)
@@ -156,13 +158,17 @@ src/
 └── proxy.ts              # Optimistic route protection
 messages/                 # English and Arabic translations
 drizzle/                  # SQL migrations
-scripts/seed.ts           # Demo account seeding
+scripts/                  # Demo seeding, encrypted backup and restore
+loadtest/                 # 1,000-user load test (k6 and Node.js) and results
+docs/                     # Backups and restore, free-plan limits
 ```
 
 ## Security
 
 - Every query and mutation is scoped to the signed-in user; ownership is re-checked server-side on every write.
-- Sessions are stored in the database and verified on each request, so revoked sessions stop working immediately.
+- Sessions are stored in the database. A signed, 5-minute session cookie spares a database lookup on most requests,
+  so a revoked session stops working within 5 minutes.
+- Sign-in and sign-up are rate-limited per IP address, with counters kept in the database.
 - Passwords are hashed by Better Auth; inputs are validated with Zod on the server, not just the client.
 - Money is stored as integers in thousandths of the currency unit, so amounts are exact for every currency,
   including three-decimal ones such as the Bahraini dinar.
@@ -190,6 +196,18 @@ Ledgerly runs on [Vercel](https://vercel.com) with a [Turso](https://turso.tech)
    is how the live demo is deployed).
 
 Any other Node.js host works too: set the variables from the table above and run `npm run build && npm start`.
+
+## Operations
+
+| Topic            | Where                                                                                                                                                                                         |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Health check     | `GET /api/health` returns `200 ok` or `503 degraded` with the database status and latency. A GitHub Action checks it every 30 minutes and emails you if it fails.                             |
+| Errors           | Each page has a friendly error screen with **Retry**; failed actions show "nothing was changed, try again". Errors go to the Vercel logs, and to Sentry when `NEXT_PUBLIC_SENTRY_DSN` is set. |
+| Database outages | Every database request has a 10-second timeout and up to 2 retries with backoff for connection errors and rate limits. The home page keeps working with the database down.                    |
+| Daily clean-up   | Vercel Cron calls `/api/cron/cleanup` at 03:00 UTC to remove expired sessions, codes and rate-limit counters.                                                                                 |
+| Backups          | Daily encrypted backup by GitHub Actions, plus Turso's point-in-time restore: [docs/BACKUPS.md](docs/BACKUPS.md).                                                                             |
+| Free-plan limits | What each free plan allows and where to watch it: [docs/FREE-TIER.md](docs/FREE-TIER.md).                                                                                                     |
+| Load test        | 1,000 simulated users and the results: [loadtest/README.md](loadtest/README.md).                                                                                                              |
 
 ## License
 

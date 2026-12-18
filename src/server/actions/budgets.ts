@@ -8,9 +8,12 @@ import { budget, category } from "@/db/schema";
 import { toMinorUnits } from "@/lib/money";
 import { budgetSchema, type BudgetInput } from "@/lib/validations";
 import { failure, validationError, type ActionResult } from "@/server/action-result";
+import { safeAction } from "@/server/safe-action";
 import { requireUser } from "@/server/session";
 
-export async function saveBudget(input: BudgetInput): Promise<ActionResult> {
+export const saveBudget = safeAction(async function saveBudget(
+  input: BudgetInput,
+): Promise<ActionResult> {
   const user = await requireUser();
   const parsed = budgetSchema.safeParse(input);
   if (!parsed.success) return validationError(parsed.error);
@@ -34,13 +37,15 @@ export async function saveBudget(input: BudgetInput): Promise<ActionResult> {
 
   refresh();
   return { ok: true, message: "budgetSaved" };
-}
+});
 
-export async function deleteBudget(categoryId: string): Promise<ActionResult> {
+export const deleteBudget = safeAction(async function deleteBudget(
+  categoryId: string,
+): Promise<ActionResult> {
   const user = await requireUser();
   await db
     .delete(budget)
     .where(and(eq(budget.userId, user.id), eq(budget.categoryId, String(categoryId))));
   refresh();
   return { ok: true, message: "budgetRemoved" };
-}
+});

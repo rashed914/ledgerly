@@ -130,7 +130,8 @@
     "signInFailed": "Couldn't sign you in. Please try again.",
     "emailTaken": "An account with this email already exists.",
     "signUpFailed": "Couldn't create your account. Please try again.",
-    "welcome": "Welcome to Ledgerly!"
+    "welcome": "Welcome to Ledgerly!",
+    "tooManyAttempts": "Too many attempts. Please wait a minute and try again."
   },
   "nav": {
     "overview": "Overview",
@@ -320,7 +321,10 @@
     "transactionsDeleted": "{count, plural, one {Transaction deleted} other {# transactions deleted}}",
     "somethingWentWrong": "Something went wrong. Please try again.",
     "importDone": "{added, plural, =0 {No new transactions} one {Imported # transaction} other {Imported # transactions}}{skipped, plural, =0 {} one { · # duplicate skipped} other { · # duplicates skipped}}{created, plural, =0 {} one { · # new category} other { · # new categories}}",
-    "importInvalid": "Some rows couldn't be read. Check the file and try again."
+    "importInvalid": "Some rows couldn't be read. Check the file and try again.",
+    "tooManyCategories": "You can have up to 100 categories. Delete some you don't use and try again.",
+    "serviceUnavailable": "We couldn't reach the server just now. Nothing was changed. Please try again in a moment.",
+    "tooManyRequests": "Too many attempts. Please wait a minute and try again."
   },
   "transactions": {
     "title": "Transactions",
@@ -555,5 +559,11 @@
     "iosStep3": "Tap <b>Add</b>. Ledgerly is now on your home screen.",
     "iosOtherApp": "Opened this link inside another app, such as WhatsApp or Instagram? Open it in Safari first.",
     "gotIt": "Got it"
+  },
+  "errorPage": {
+    "title": "Something went wrong",
+    "description": "We couldn't load this page. Your data is safe. This is usually temporary, so please try again in a moment.",
+    "retry": "Try again",
+    "home": "Go to the home page"
   }
 }

@@ -1,6 +1,6 @@
 import "server-only";
 
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { cache } from "react";
 
 import { redirect } from "@/i18n/navigation";
@@ -13,7 +13,13 @@ import { auth } from "@/lib/auth";
  * current request (deduplicated per render with React `cache`).
  */
 export const getSession = cache(async () => {
-  return auth.api.getSession({ headers: await headers() });
+  // Use the current cookies rather than the raw request header: after a server
+  // action updates the cached session (e.g. a new name), the page re-rendered
+  // in the same response must already see it.
+  const requestHeaders = new Headers(await headers());
+  const cookieStore = (await cookies()).toString();
+  if (cookieStore) requestHeaders.set("cookie", cookieStore);
+  return auth.api.getSession({ headers: requestHeaders });
 });
 
 export type CurrentUser = {

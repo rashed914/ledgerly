@@ -74,32 +74,43 @@ function intlTag(locale: string) {
   return locale === "ar" ? "ar-u-nu-latn" : "en-US";
 }
 
+// Built once per locale and style: creating date formatters is slow.
+const dateFormatters = new Map<string, Intl.DateTimeFormat>();
+function dateFormatter(locale: string, style: "monthLong" | "monthShort" | "monthOnly" | "day") {
+  const key = `${locale}:${style}`;
+  let formatter = dateFormatters.get(key);
+  if (!formatter) {
+    const options: Intl.DateTimeFormatOptions =
+      style === "day"
+        ? { month: "short", day: "numeric", year: "numeric" }
+        : style === "monthOnly"
+          ? { month: "short" }
+          : { month: style === "monthLong" ? "long" : "short", year: "numeric" };
+    formatter = new Intl.DateTimeFormat(intlTag(locale), options);
+    dateFormatters.set(key, formatter);
+  }
+  return formatter;
+}
+
 export function formatMonth(
   month: string,
   style: "long" | "short" = "long",
   locale = "en",
 ): string {
   const { year, month: m } = parseMonthKey(month);
-  return new Date(year, m - 1, 1).toLocaleDateString(intlTag(locale), {
-    month: style,
-    year: "numeric",
-  });
+  return dateFormatter(locale, style === "long" ? "monthLong" : "monthShort").format(
+    new Date(year, m - 1, 1),
+  );
 }
 
 export function formatMonthShort(month: string, locale = "en"): string {
   const { year, month: m } = parseMonthKey(month);
-  return new Date(year, m - 1, 1).toLocaleDateString(intlTag(locale), {
-    month: "short",
-  });
+  return dateFormatter(locale, "monthOnly").format(new Date(year, m - 1, 1));
 }
 
 export function formatDate(dateKey: string, locale = "en"): string {
   const [y, m, d] = dateKey.split("-").map(Number);
-  return new Date(y, m - 1, d).toLocaleDateString(intlTag(locale), {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  });
+  return dateFormatter(locale, "day").format(new Date(y, m - 1, d));
 }
 
 /**

@@ -8,6 +8,7 @@ import { category, transaction } from "@/db/schema";
 import { toMinorUnits } from "@/lib/money";
 import { transactionSchema, type TransactionInput } from "@/lib/validations";
 import { failure, validationError, type ActionResult, type ToastKey } from "@/server/action-result";
+import { safeAction } from "@/server/safe-action";
 import { requireUser } from "@/server/session";
 
 async function assertCategory(
@@ -26,7 +27,9 @@ async function assertCategory(
   return null;
 }
 
-export async function createTransaction(input: TransactionInput): Promise<ActionResult> {
+export const createTransaction = safeAction(async function createTransaction(
+  input: TransactionInput,
+): Promise<ActionResult> {
   const user = await requireUser();
   const parsed = transactionSchema.safeParse(input);
   if (!parsed.success) return validationError(parsed.error);
@@ -47,9 +50,9 @@ export async function createTransaction(input: TransactionInput): Promise<Action
 
   refresh();
   return { ok: true, message: "transactionAdded" };
-}
+});
 
-export async function updateTransaction(
+export const updateTransaction = safeAction(async function updateTransaction(
   id: string,
   input: TransactionInput,
 ): Promise<ActionResult> {
@@ -76,9 +79,11 @@ export async function updateTransaction(
   if (result.rowsAffected === 0) return failure("transactionNotFound");
   refresh();
   return { ok: true, message: "transactionUpdated" };
-}
+});
 
-export async function deleteTransactions(ids: string[]): Promise<ActionResult> {
+export const deleteTransactions = safeAction(async function deleteTransactions(
+  ids: string[],
+): Promise<ActionResult> {
   const user = await requireUser();
   if (!Array.isArray(ids) || ids.length === 0 || ids.length > 500) {
     return failure("nothingToDelete");
@@ -93,4 +98,4 @@ export async function deleteTransactions(ids: string[]): Promise<ActionResult> {
     message: "transactionsDeleted",
     values: { count: result.rowsAffected },
   };
-}
+});

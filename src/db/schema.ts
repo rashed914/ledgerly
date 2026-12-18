@@ -40,7 +40,11 @@ export const session = sqliteTable(
       .references(() => user.id, { onDelete: "cascade" }),
     ...timestamps,
   },
-  (t) => [index("session_user_id_idx").on(t.userId)],
+  (t) => [
+    index("session_user_id_idx").on(t.userId),
+    // Lets the daily clean-up find expired sign-ins without scanning the table.
+    index("session_expires_at_idx").on(t.expiresAt),
+  ],
 );
 
 export const account = sqliteTable(
@@ -77,8 +81,19 @@ export const verification = sqliteTable(
     expiresAt: integer("expires_at", { mode: "timestamp_ms" }).notNull(),
     ...timestamps,
   },
-  (t) => [index("verification_identifier_idx").on(t.identifier)],
+  (t) => [
+    index("verification_identifier_idx").on(t.identifier),
+    index("verification_expires_at_idx").on(t.expiresAt),
+  ],
 );
+
+/** Sign-in and sign-up attempt counters, shared by every server instance. */
+export const rateLimit = sqliteTable("rate_limit", {
+  id: text("id").primaryKey(),
+  key: text("key").notNull().unique(),
+  count: integer("count").notNull(),
+  lastRequest: integer("last_request").notNull(),
+});
 
 /* -------------------------------------------------------------------------- */
 /*                                  Finance                                   */
@@ -104,7 +119,8 @@ export const category = sqliteTable(
     nameAr: text("name_ar"),
     ...timestamps,
   },
-  (t) => [uniqueIndex("category_user_name_type_uq").on(t.userId, t.name, t.type)],
+  // Ordered as the category lists are sorted (type, then name).
+  (t) => [uniqueIndex("category_user_type_name_uq").on(t.userId, t.type, t.name)],
 );
 
 /**
@@ -131,9 +147,11 @@ export const transaction = sqliteTable(
     notes: text("notes"),
     ...timestamps,
   },
+  // Both match the list order (newest date first, then newest added), so a
+  // page of 20 is read straight from the index without sorting.
   (t) => [
-    index("transaction_user_date_idx").on(t.userId, t.date),
-    index("transaction_user_category_idx").on(t.userId, t.categoryId),
+    index("transaction_user_date_idx").on(t.userId, t.date, t.createdAt),
+    index("transaction_user_category_idx").on(t.userId, t.categoryId, t.date, t.createdAt),
   ],
 );
 

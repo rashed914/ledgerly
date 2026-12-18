@@ -6,12 +6,21 @@
  */
 export const MINOR_UNITS_PER_UNIT = 1000;
 
+// Creating an Intl formatter is far slower than using one, and a page formats
+// hundreds of amounts, so every formatter is built once and reused.
 const formatterCache = new Map<string, Intl.NumberFormat>();
+const fractionDigitsCache = new Map<string, number>();
+const percentCache = new Map<string, Intl.NumberFormat>();
 
 /** Number of decimal places a currency is written with (USD 2, BHD 3, JPY 0). */
 export function currencyFractionDigits(currency: string): number {
-  return new Intl.NumberFormat("en-US", { style: "currency", currency }).resolvedOptions()
-    .maximumFractionDigits!;
+  let digits = fractionDigitsCache.get(currency);
+  if (digits === undefined) {
+    digits = new Intl.NumberFormat("en-US", { style: "currency", currency }).resolvedOptions()
+      .maximumFractionDigits!;
+    fractionDigitsCache.set(currency, digits);
+  }
+  return digits;
 }
 
 /** Smallest amount a user can enter for a currency, as an input `step`. */
@@ -74,9 +83,15 @@ export function fromMinorUnits(minor: number): number {
 }
 
 export function formatPercent(ratio: number, fractionDigits = 0, locale = "en") {
-  return new Intl.NumberFormat(intlTag(locale), {
-    style: "percent",
-    maximumFractionDigits: fractionDigits,
-    minimumFractionDigits: fractionDigits,
-  }).format(ratio);
+  const key = `${locale}:${fractionDigits}`;
+  let formatter = percentCache.get(key);
+  if (!formatter) {
+    formatter = new Intl.NumberFormat(intlTag(locale), {
+      style: "percent",
+      maximumFractionDigits: fractionDigits,
+      minimumFractionDigits: fractionDigits,
+    });
+    percentCache.set(key, formatter);
+  }
+  return formatter.format(ratio);
 }

@@ -59,9 +59,11 @@ export function SignInForm({ demo }: { demo?: { email: string; password: string 
       const { error } = await signIn.email({ email: values.email, password: values.password });
       if (error) {
         setError(
-          error.status === 401 || error.code === "INVALID_EMAIL_OR_PASSWORD"
-            ? t("wrongCredentials")
-            : t("signInFailed"),
+          error.status === 429
+            ? t("tooManyAttempts")
+            : error.status === 401 || error.code === "INVALID_EMAIL_OR_PASSWORD"
+              ? t("wrongCredentials")
+              : t("signInFailed"),
         );
         return;
       }
@@ -153,9 +155,11 @@ export function SignUpForm() {
       const { error } = await signUp.email(values);
       if (error) {
         setError(
-          error.code === "USER_ALREADY_EXISTS" || error.status === 422
-            ? t("emailTaken")
-            : t("signUpFailed"),
+          error.status === 429
+            ? t("tooManyAttempts")
+            : error.code === "USER_ALREADY_EXISTS" || error.status === 422
+              ? t("emailTaken")
+              : t("signUpFailed"),
         );
         return;
       }

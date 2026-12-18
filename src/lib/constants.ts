@@ -1,6 +1,8 @@
 import type { TransactionType } from "@/db/schema";
 
 export const APP_NAME = "Ledgerly";
+/** Keeps every category list (and its dropdowns) small enough to load at once. */
+export const MAX_CATEGORIES = 100;
 export const APP_DESCRIPTION =
   "Track income and expenses, stay on budget, and get ahead of overspending with forecasts and smart alerts.";
 

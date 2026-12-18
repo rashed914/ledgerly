@@ -1,0 +1,66 @@
+name: Database backup
+
+# Free daily backup: GitHub Actions copies the whole database, encrypts it with
+# your passphrase (AES-256) and keeps each copy for 30 days. The repository is
+# public, so copies are unreadable without BACKUP_PASSPHRASE. Restore guide:
+# docs/BACKUPS.md
+on:
+  schedule:
+    - cron: "30 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      BACKUP_DATABASE_URL: ${{ secrets.BACKUP_DATABASE_URL }}
+      BACKUP_DATABASE_TOKEN: ${{ secrets.BACKUP_DATABASE_TOKEN }}
+      BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+    steps:
+      - name: Check the backup is set up
+        id: setup
+        run: |
+          if [ -z "$BACKUP_DATABASE_URL" ] || [ -z "$BACKUP_DATABASE_TOKEN" ] || [ -z "$BACKUP_PASSPHRASE" ]; then
+            echo "::warning::Backups are not set up yet. See docs/BACKUPS.md."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.setup.outputs.ready == 'true'
+
+      - uses: actions/setup-node@v4
+        if: steps.setup.outputs.ready == 'true'
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install the database client
+        if: steps.setup.outputs.ready == 'true'
+        run: npm ci --ignore-scripts --no-audit --no-fund
+
+      - name: Back up and encrypt
+        if: steps.setup.outputs.ready == 'true'
+        run: |
+          file="ledgerly-backup-$(date -u +%Y-%m-%d).bin"
+          node scripts/backup.mjs "$file"
+          node scripts/restore.mjs "$file" --check
+          echo "BACKUP_FILE=$file" >> "$GITHUB_ENV"
+
+      - uses: actions/upload-artifact@v4
+        if: steps.setup.outputs.ready == 'true'
+        with:
+          name: ${{ env.BACKUP_FILE }}
+          path: ${{ env.BACKUP_FILE }}
+          retention-days: 30
+          compression-level: 0
+          if-no-files-found: error

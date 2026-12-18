@@ -2,17 +2,22 @@
 
 import { eq } from "drizzle-orm";
 import { refresh } from "next/cache";
+import { headers } from "next/headers";
 
 import { db } from "@/db";
 import { budget, category, transaction, user as userTable } from "@/db/schema";
+import { auth } from "@/lib/auth";
 import { toDateKey } from "@/lib/dates";
 import { profileSchema, type ProfileValues } from "@/lib/validations";
 import { failure, validationError, type ActionResult } from "@/server/action-result";
 import { createDefaultCategories } from "@/server/categories";
 import { generateSampleData } from "@/server/sample-data";
+import { safeAction } from "@/server/safe-action";
 import { requireUser } from "@/server/session";
 
-export async function updateProfile(input: ProfileValues): Promise<ActionResult> {
+export const updateProfile = safeAction(async function updateProfile(
+  input: ProfileValues,
+): Promise<ActionResult> {
   const user = await requireUser();
   const parsed = profileSchema.safeParse(input);
   if (!parsed.success) return validationError(parsed.error);
@@ -26,11 +31,17 @@ export async function updateProfile(input: ProfileValues): Promise<ActionResult>
     })
     .where(eq(userTable.id, user.id));
 
+  // Re-read the session so the cached copy in the cookie shows the new name
+  // and currency straight away.
+  await auth.api.getSession({
+    headers: await headers(),
+    query: { disableCookieCache: true },
+  });
   refresh();
   return { ok: true, message: "profileUpdated" };
-}
+});
 
-export async function loadSampleData(): Promise<ActionResult> {
+export const loadSampleData = safeAction(async function loadSampleData(): Promise<ActionResult> {
   const user = await requireUser();
   const [existing] = await db
     .select({ id: transaction.id })
@@ -45,9 +56,9 @@ export async function loadSampleData(): Promise<ActionResult> {
   const count = await generateSampleData(user.id, toDateKey(new Date()));
   refresh();
   return { ok: true, message: "sampleLoaded", values: { count } };
-}
+});
 
-export async function resetData(): Promise<ActionResult> {
+export const resetData = safeAction(async function resetData(): Promise<ActionResult> {
   const user = await requireUser();
   await db.batch([
     db.delete(transaction).where(eq(transaction.userId, user.id)),
@@ -57,4 +68,4 @@ export async function resetData(): Promise<ActionResult> {
   await createDefaultCategories(user.id);
   refresh();
   return { ok: true, message: "dataCleared" };
-}
+});

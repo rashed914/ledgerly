@@ -1,0 +1,26 @@
+name: Uptime
+
+# Free uptime monitor: every 30 minutes GitHub calls the app's health check.
+# If it fails, this run fails and GitHub emails the repository owner.
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  health:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Check https://ledgerly-gold-six.vercel.app/api/health
+        run: |
+          for attempt in 1 2 3; do
+            status=$(curl -s -o body.json -w "%{http_code}" --max-time 20 https://ledgerly-gold-six.vercel.app/api/health || echo 000)
+            echo "Attempt $attempt: HTTP $status"; cat body.json 2>/dev/null; echo
+            [ "$status" = "200" ] && exit 0
+            sleep 20
+          done
+          echo "::error::Ledgerly health check failed 3 times in a row"
+          exit 1

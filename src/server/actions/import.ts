@@ -7,10 +7,11 @@ import { refresh } from "next/cache";
 import { db } from "@/db";
 import { category, transaction } from "@/db/schema";
 import { categoryAliases, normalizeCategoryName } from "@/i18n/category-names";
-import { CATEGORY_COLORS } from "@/lib/constants";
+import { CATEGORY_COLORS, MAX_CATEGORIES } from "@/lib/constants";
 import { toMinorUnits } from "@/lib/money";
 import { importSchema, type ImportInput } from "@/lib/validations";
 import { failure, type ActionResult } from "@/server/action-result";
+import { safeAction } from "@/server/safe-action";
 import { requireUser } from "@/server/session";
 
 const BATCH = 500;
@@ -20,14 +21,19 @@ const BATCH = 500;
  * in either language; unknown ones become new categories. Rows already in the
  * account (same date, type, amount and description) can be skipped.
  */
-export async function importTransactions(input: ImportInput): Promise<ActionResult> {
+export const importTransactions = safeAction(async function importTransactions(
+  input: ImportInput,
+): Promise<ActionResult> {
   const user = await requireUser();
   const parsed = importSchema.safeParse(input);
   if (!parsed.success) return failure("importInvalid");
   const { rows, skipDuplicates } = parsed.data;
 
   // Categories, matched by any spelling and kept per type.
-  const existing = await db.select().from(category).where(eq(category.userId, user.id));
+  const existing = await db
+    .select({ id: category.id, name: category.name, nameAr: category.nameAr, type: category.type })
+    .from(category)
+    .where(eq(category.userId, user.id));
   const lookup = new Map<string, string>();
   for (const c of existing) {
     for (const alias of categoryAliases(c.name, c.nameAr)) lookup.set(`${c.type}:${alias}`, c.id);
@@ -99,6 +105,8 @@ export async function importTransactions(input: ImportInput): Promise<ActionResu
     });
   }
 
+  if (existing.length + newCategories.length > MAX_CATEGORIES) return failure("tooManyCategories");
+
   // One atomic batch: either everything is saved or nothing is.
   const statements: BatchItem<"sqlite">[] = [];
   if (newCategories.length > 0) statements.push(db.insert(category).values(newCategories));
@@ -114,4 +122,4 @@ export async function importTransactions(input: ImportInput): Promise<ActionResu
     message: "importDone",
     values: { added: values.length, skipped, created: newCategories.length },
   };
-}
+});
