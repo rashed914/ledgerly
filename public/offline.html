@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#fbfbfc" />
+    <title>Offline · Ledgerly</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100svh;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        font-family:
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          Tahoma,
+          sans-serif;
+        background: #fbfbfc;
+        color: #1a1b1f;
+        text-align: center;
+      }
+      main {
+        max-width: 360px;
+      }
+      img {
+        width: 56px;
+        height: 56px;
+      }
+      h1 {
+        font-size: 20px;
+        margin: 20px 0 6px;
+      }
+      p {
+        margin: 0;
+        color: #63656e;
+        line-height: 1.5;
+      }
+      .ar {
+        margin-top: 24px;
+      }
+      button {
+        margin-top: 28px;
+        border: 0;
+        border-radius: 10px;
+        padding: 11px 22px;
+        background: #1e3a8a;
+        color: #fff;
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      @media (prefers-color-scheme: dark) {
+        body {
+          background: #16171b;
+          color: #f2f2f4;
+        }
+        p {
+          color: #a0a2ab;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <img src="/icons/icon-192.png" alt="Ledgerly" />
+      <h1>You're offline</h1>
+      <p>Ledgerly needs an internet connection. Check your connection and try again.</p>
+      <div class="ar" dir="rtl" lang="ar">
+        <h1>لا يوجد اتصال بالإنترنت</h1>
+        <p>يحتاج Ledgerly إلى اتصال بالإنترنت. تحقق من اتصالك وحاول مرة أخرى.</p>
+      </div>
+      <button type="button" onclick="location.reload()">Try again · إعادة المحاولة</button>
+    </main>
+  </body>
+</html>

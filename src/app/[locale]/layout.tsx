@@ -23,6 +23,8 @@ export async function generateMetadata(): Promise<Metadata> {
     title: { default: `${APP_NAME} — ${t("tagline")}`, template: `%s · ${APP_NAME}` },
     description: t("description"),
     applicationName: APP_NAME,
+    appleWebApp: { capable: true, title: APP_NAME, statusBarStyle: "default" },
+    icons: { apple: "/icons/apple-touch-icon.png" },
   };
 }
 
